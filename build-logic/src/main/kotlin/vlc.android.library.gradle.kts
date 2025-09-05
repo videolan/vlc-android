@@ -13,7 +13,7 @@ extensions.configure<LibraryExtension> {
     compileSdk = 36
 
     defaultConfig {
-        minSdk = if (vlcMajorVersion == 3) 17 else 23
+        minSdk = 23
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

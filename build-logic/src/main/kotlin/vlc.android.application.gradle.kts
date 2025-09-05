@@ -13,7 +13,7 @@ extensions.configure<ApplicationExtension> {
     compileSdk = 36
 
     defaultConfig {
-        minSdk = if (vlcMajorVersion == 3) 17 else 23
+        minSdk = 23
         targetSdk = 36
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true

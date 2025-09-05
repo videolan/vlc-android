@@ -26,12 +26,19 @@ androidx-multidex = "2.0.1"
 androidx-legacy = "1.0.0"
 
 # Architecture Components
-lifecycle = "2.5.1"
+lifecycle = "2.8.1"
 room = "2.6.1"
 paging = "3.2.1"
 
 # TV / Leanback
 androidx-leanback = "1.0.0"
+
+# Compose
+compose-bom = "2025.08.01"
+compose-ui = "1.9.0"
+activity-compose = "1.10.1"
+tv-compose = "1.0.1"
+tv-foundation = "1.0.0-alpha12"
 
 # Material Design
 material = "1.11.0"
@@ -120,6 +127,19 @@ androidx-leanback = { module = "androidx.leanback:leanback", version.ref = "andr
 androidx-leanback-preference = { module = "androidx.leanback:leanback-preference", version.ref = "androidx-leanback" }
 androidx-tvprovider = { module = "androidx.tvprovider:tvprovider", version.ref = "androidx-leanback" }
 
+# Compose
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+androidx-compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose-ui" }
+androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+androidx-compose-runtime-livedata = { module = "androidx.compose.runtime:runtime-livedata", version.ref = "compose-ui" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-tv-foundation = { module = "androidx.tv:tv-foundation", version.ref = "tv-foundation" }
+androidx-tv-material = { module = "androidx.tv:tv-material", version.ref = "tv-compose" }
+
 # Material
 material = { module = "com.google.android.material:material", version.ref = "material" }
 
@@ -155,5 +175,6 @@ screengrab = { module = "tools.fastlane:screengrab", version.ref = "screengrab" 
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-publish" }
