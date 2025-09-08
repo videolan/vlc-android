@@ -22,7 +22,7 @@ android {
             )
         }
         resources {
-            excludes += listOf("META-INF/*", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+            excludes += listOf("META-INF/INDEX*", "META-INF/io.netty*", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
         }
     }
 
