@@ -34,9 +34,9 @@ paging = "3.2.1"
 androidx-leanback = "1.0.0"
 
 # Compose
-compose-bom = "2025.08.01"
-compose-ui = "1.9.0"
-activity-compose = "1.10.1"
+compose-bom = "2025.09.00"
+compose-ui = "1.9.1"
+activity-compose = "1.11.0"
 tv-compose = "1.0.1"
 tv-foundation = "1.0.0-alpha12"
 compose-foundation = "1.9.0"
