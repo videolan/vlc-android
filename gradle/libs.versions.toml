@@ -41,6 +41,8 @@ tv-compose = "1.0.1"
 tv-foundation = "1.0.0-alpha12"
 compose-foundation = "1.9.0"
 compose-material3 = "1.3.2"
+paging-compose = "3.3.6"
+kotlinx-collections-immutable = "0.4.0"
 
 # Material Design
 material = "1.11.0"
@@ -143,6 +145,8 @@ androidx-tv-foundation = { module = "androidx.tv:tv-foundation", version.ref = "
 androidx-tv-material = { module = "androidx.tv:tv-material", version.ref = "tv-compose" }
 androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose-foundation" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "compose-material3" }
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging-compose" }
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
 
 # Material
 material = { module = "com.google.android.material:material", version.ref = "material" }
