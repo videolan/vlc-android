@@ -44,7 +44,7 @@ android {
 dependencies {
     implementation(project(":application:vlc-android"))
     api(project(":application:moviepedia"))
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.tv.lifecycle.runtime.ktx)
     testImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.ext.junit)
     implementation(libs.colorpicker)

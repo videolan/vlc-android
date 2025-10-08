@@ -34,8 +34,9 @@ paging = "3.2.1"
 androidx-leanback = "1.0.0"
 
 # Compose
-compose-bom = "2025.09.00"
-compose-ui = "1.9.1"
+compose-bom = "2025.09.01"
+compose-ui = "1.9.2"
+tv-lifecycle-runtime = "2.9.4"
 activity-compose = "1.11.0"
 tv-compose = "1.0.1"
 tv-foundation = "1.0.0-alpha12"
@@ -133,6 +134,7 @@ androidx-leanback-preference = { module = "androidx.leanback:leanback-preference
 androidx-tvprovider = { module = "androidx.tvprovider:tvprovider", version.ref = "androidx-leanback" }
 
 # Compose
+tv-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "tv-lifecycle-runtime" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose-ui" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
