@@ -28,7 +28,7 @@ androidx-legacy = "1.0.0"
 # Architecture Components
 lifecycle = "2.8.1"
 room = "2.6.1"
-paging = "3.2.1"
+paging = "3.3.6"
 
 # TV / Leanback
 androidx-leanback = "1.0.0"
