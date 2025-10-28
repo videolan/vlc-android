@@ -52,6 +52,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.compose.animation.graphics)
     implementation(libs.kotlinx.collections.immutable)
 
     // General compose dependencies
