@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
 }
@@ -48,6 +49,7 @@ fun ver(name: String): String = versionCatalog.findVersion(name).get().requiredV
 extra["android_plugin_version"] = ver("agp")
 extra["kotlin_version"] = ver("kotlin")
 extra["kotlinx_version"] = ver("kotlinx-coroutines")
+extra["kotlin_serialization_version"] = ver("kotlinx-serialization")
 
 extra["desugarLib"] = ver("desugar-jdk-libs")
 extra["androidxLegacyVersion"] = ver("androidx-legacy")
