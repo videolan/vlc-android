@@ -59,7 +59,7 @@ material = "1.13.0"
 sqlite-jdbc = "3.51.1.0"
 retrofit = "2.7.1"
 moshi = "1.8.0"
-ktor = "2.3.7"
+ktor = "2.3.13"
 okhttp = "4.2.1"
 
 # Utility Third Party
