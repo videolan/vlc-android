@@ -2,6 +2,8 @@ import com.android.build.gradle.internal.api.ApkVariantOutputImpl
 
 plugins {
     id("vlc.android.application")
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
 }
 
 val appIdVal = rootProject.extra["appId"].toString()
@@ -162,4 +164,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.falcon)
     androidTestImplementation(libs.screengrab)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
 }

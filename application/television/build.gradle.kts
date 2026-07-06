@@ -1,5 +1,6 @@
 plugins {
     id("vlc.android.library")
+    alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     id("kotlin-parcelize")
     alias(libs.plugins.kotlin.compose)
@@ -68,7 +69,6 @@ dependencies {
     // Compose for TV dependencies
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
-//    implementation(libs.androidx.tv.material)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.androidx.navigation3.runtime)
@@ -77,4 +77,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.palette.ktx)
+
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
+    implementation(libs.androidx.hilt.navigation.compose)
 }

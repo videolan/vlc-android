@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.vanniktech.maven.publish) apply false
 }
@@ -50,6 +51,7 @@ extra["android_plugin_version"] = ver("agp")
 extra["kotlin_version"] = ver("kotlin")
 extra["kotlinx_version"] = ver("kotlinx-coroutines")
 extra["kotlin_serialization_version"] = ver("kotlinx-serialization")
+extra["hilt_version"] = ver("hilt")
 
 extra["desugarLib"] = ver("desugar-jdk-libs")
 extra["androidxLegacyVersion"] = ver("androidx-legacy")
