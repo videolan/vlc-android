@@ -114,6 +114,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -951,7 +952,7 @@ fun AudioJumpButton(forward: Boolean, viewModel: PlaylistModel) {
         }
     }
     LabeledIconButton(
-        stringResource(if (forward) R.string.talkback_action_forward else R.string.talkback_action_rewind, jumpDelay),
+        pluralStringResource(if (forward) R.plurals.talkback_action_forward else R.plurals.talkback_action_rewind, jumpDelay, jumpDelay),
         painterResource = painterResource(if (forward) R.drawable.ic_player_forward_10 else R.drawable.ic_player_rewind_10),
         tint = White,
         modifier = Modifier.padding(horizontal = 4.dp)

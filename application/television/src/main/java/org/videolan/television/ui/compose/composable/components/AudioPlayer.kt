@@ -96,6 +96,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -465,11 +466,11 @@ private fun AudioPlayerExpanded(
                     .fillMaxWidth()
             ) {
                 Spacer(modifier = Modifier.weight(1F))
-                LabeledIconButton(stringResource(R.string.talkback_action_rewind, Settings.audioJumpDelay), painterResource = painterResource(R.drawable.ic_player_rewind_10), customImage = {  tint ->
+                LabeledIconButton(pluralStringResource(R.plurals.talkback_action_rewind, Settings.audioJumpDelay, Settings.audioJumpDelay), painterResource = painterResource(R.drawable.ic_player_rewind_10), customImage = {  tint ->
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             painterResource(R.drawable.ic_player_rewind_10),
-                            contentDescription = stringResource(R.string.talkback_action_rewind, Settings.audioJumpDelay),
+                            contentDescription = pluralStringResource(R.plurals.talkback_action_rewind, Settings.audioJumpDelay, Settings.audioJumpDelay),
                             tint = tint
                         )
                         Text(Settings.audioJumpDelay.toString(), fontSize = 7.sp, color = tint)
@@ -478,7 +479,7 @@ private fun AudioPlayerExpanded(
                     onJump(false)
                 }
                 LabeledIconButton(
-                    stringResource(R.string.talkback_action_forward, Settings.audioJumpDelay),
+                    pluralStringResource(R.plurals.talkback_action_forward, Settings.audioJumpDelay, Settings.audioJumpDelay),
                     painterResource = painterResource(R.drawable.ic_player_forward_10),
                     modifier = Modifier.focusProperties {
                         right = mainContentFocusRequester
@@ -487,7 +488,7 @@ private fun AudioPlayerExpanded(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 painterResource(R.drawable.ic_player_forward_10),
-                                contentDescription = stringResource(R.string.talkback_action_forward, Settings.audioJumpDelay),
+                                contentDescription = pluralStringResource(R.plurals.talkback_action_forward, Settings.audioJumpDelay, Settings.audioJumpDelay),
                                 tint = tint
                             )
                             Text(Settings.audioJumpDelay.toString(), fontSize = 7.sp, color = tint)
