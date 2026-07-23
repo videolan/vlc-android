@@ -265,8 +265,6 @@ dependencies {
 
     api(libs.androidx.paging.runtime.ktx)
 
-    api(libs.androidx.leanback)
-    api(libs.androidx.leanback.preference)
     api(libs.androidx.tvprovider)
 
     api(libs.kotlin.reflect)

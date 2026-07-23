@@ -77,8 +77,6 @@ dependencies {
 
     api(libs.material)
     api(libs.androidx.preference.ktx)
-    api(libs.androidx.leanback)
-    api(libs.androidx.leanback.preference)
 
     api("com.squareup.okhttp3:okhttp:4.9.3")
     api("com.squareup.okhttp3:logging-interceptor:4.9.3")
