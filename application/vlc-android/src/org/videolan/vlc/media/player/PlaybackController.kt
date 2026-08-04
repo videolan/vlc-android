@@ -49,12 +49,15 @@ import org.videolan.resources.AndroidDevices
 import org.videolan.resources.AppContextProvider
 import org.videolan.resources.EXIT_PLAYER
 import org.videolan.resources.PLAY_FROM_SERVICE
+import org.videolan.resources.TV_AUDIOPLAYER_ACTIVITY
 import org.videolan.resources.VLCInstance
 import org.videolan.resources.VLCOptions
 import org.videolan.tools.AUDIO_STOP_AFTER
 import org.videolan.tools.AppScope
 import org.videolan.tools.DAV1D_THREAD_NUMBER
 import org.videolan.tools.HTTP_USER_AGENT
+import org.videolan.tools.KEY_AUDIO_FORCE_OPEN_PLAYER
+import org.videolan.tools.Settings
 import org.videolan.tools.isAppStarted
 import org.videolan.tools.putSingle
 import org.videolan.vlc.PlaybackService
@@ -230,6 +233,7 @@ class PlaybackController(
             service.showToast(service.getString(R.string.font_cache_building), Toast.LENGTH_LONG)
         }
 
+        val wasPlaying = player.isPlaying()
         playlistManager.videoBackground = playlistManager.videoBackground || (!player.isVideoPlaying() && player.canSwitchToVideo())
         if (playQueue.size == 0) {
             Log.w("VLC/PlaybackController", "Warning: empty media list, nothing to play !")
@@ -322,6 +326,9 @@ class PlaybackController(
             playlistManager.newMedia = true
             playlistManager.determinePrevAndNextIndices()
             service.onNewPlayback()
+            if (Settings.tvUI && !wasPlaying && settings.getBoolean(KEY_AUDIO_FORCE_OPEN_PLAYER, false)) {
+                ctx.startActivity(Intent().setClassName(ctx, TV_AUDIOPLAYER_ACTIVITY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
         } else {
             if (player.isPlaying()) player.stop()
             VideoPlayerActivity.startOpened(ctx, mw.uri, playlistManager.currentIndex)
