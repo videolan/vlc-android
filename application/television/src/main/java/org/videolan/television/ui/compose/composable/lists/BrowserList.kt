@@ -40,7 +40,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -87,6 +86,7 @@ import org.videolan.television.ui.compose.composable.components.AudioItemPlaceho
 import org.videolan.television.ui.compose.composable.components.BrowserItemCtxFlags
 import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.LocalCtxMenuContext
+import org.videolan.television.ui.compose.composable.components.rememberRegisteredFocusRequester
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.MediaGridPlaceholder
 import org.videolan.television.ui.compose.composable.components.MediaListPlaceholder
@@ -344,19 +344,6 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
             )
         }
     }
-}
-
-/**
- * A [FocusRequester] registered in [registry] with [key] while the caller is in the composition.
- */
-@Composable
-private fun rememberRegisteredFocusRequester(registry: MutableMap<String, FocusRequester>, key: String): FocusRequester {
-    val requester = remember { FocusRequester() }
-    DisposableEffect(key) {
-        registry[key] = requester
-        onDispose { if (registry[key] === requester) registry.remove(key) }
-    }
-    return requester
 }
 
 @OptIn(ExperimentalFoundationApi::class)

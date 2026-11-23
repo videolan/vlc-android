@@ -41,8 +41,10 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,16 +63,17 @@ import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.television.ui.compose.utils.TvGridBringIntoViewSpec
 
 /**
- * A bounded [LinkedHashMap] that automatically evicts the least recently accessed entries
- * when the size exceeds [maxSize]. This prevents unbounded memory growth while retaining
- * focus requesters for active/visible items.
+ * A [FocusRequester] registered in [registry] with [key] while the caller is in the composition.
+ * The registry then only contains the requesters of the composed items, which can be safely focused.
  */
-class BoundedFocusRequesterMap(
-    private val maxSize: Int = 200
-) : LinkedHashMap<String, FocusRequester>(maxSize, 0.75f, true) {
-    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FocusRequester>?): Boolean {
-        return size > maxSize
+@Composable
+fun rememberRegisteredFocusRequester(registry: MutableMap<String, FocusRequester>, key: String): FocusRequester {
+    val requester = remember { FocusRequester() }
+    DisposableEffect(key) {
+        registry[key] = requester
+        onDispose { if (registry[key] === requester) registry.remove(key) }
     }
+    return requester
 }
 
 /**
@@ -119,7 +122,7 @@ fun PaginatedGrid(
     },
     content: @Composable (item: MediaLibraryItem, index: Int,  modifier: Modifier) -> Unit
 ) {
-    val focusRequesters = remember { BoundedFocusRequesterMap() }
+    val focusRequesters = remember { mutableStateMapOf<String, FocusRequester>() }
     var lastFocusedItemKey by rememberSaveable { mutableStateOf("") }
     var focusRestored by rememberSaveable { mutableStateOf(false) }
 
@@ -154,7 +157,7 @@ fun PaginatedGrid(
             ) { index ->
                 items[index]?.let { video ->
                     val itemKey = getItemKey(video)
-                    val requester = focusRequesters.getOrPut(itemKey) { FocusRequester() }
+                    val requester = rememberRegisteredFocusRequester(focusRequesters, itemKey)
 
                     if (!focusRestored && itemKey == lastFocusedItemKey && !isRefreshing) {
                         LaunchedEffect(itemKey) {
@@ -214,7 +217,7 @@ fun PaginatedList(
     },
     content: @Composable (item: MediaLibraryItem, index: Int, modifier: Modifier) -> Unit
 ) {
-    val focusRequesters = remember { BoundedFocusRequesterMap() }
+    val focusRequesters = remember { mutableStateMapOf<String, FocusRequester>() }
     var lastFocusedItemKey by rememberSaveable { mutableStateOf("") }
     var focusRestored by rememberSaveable { mutableStateOf(false) }
 
@@ -246,7 +249,7 @@ fun PaginatedList(
         ) { index ->
             items[index]?.let { video ->
                 val itemKey = getItemKey(video)
-                val requester = focusRequesters.getOrPut(itemKey) { FocusRequester() }
+                val requester = rememberRegisteredFocusRequester(focusRequesters, itemKey)
 
                 if (!focusRestored && itemKey == lastFocusedItemKey && !isRefreshing) {
                     LaunchedEffect(itemKey) {
