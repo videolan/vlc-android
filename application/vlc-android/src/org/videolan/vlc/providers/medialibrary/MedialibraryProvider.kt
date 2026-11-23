@@ -133,6 +133,17 @@ abstract class MedialibraryProvider<T : MediaLibraryItem>(val context: Context, 
     abstract fun getPage(loadSize: Int, startposition: Int): Array<T>
     abstract fun getAll(): Array<out T>
 
+    /**
+     * Load all the items, page by page. Blocking: call it from a background thread.
+     */
+    fun loadAll(): List<T> = buildList {
+        while (true) {
+            val page = getPage(MEDIALIBRARY_PAGE_SIZE, size)
+            addAll(page)
+            if (page.size < MEDIALIBRARY_PAGE_SIZE) break
+        }
+    }
+
     override fun sort(sort: Int) {
         if (canSortBy(sort)) {
             desc = when (this.sort) {

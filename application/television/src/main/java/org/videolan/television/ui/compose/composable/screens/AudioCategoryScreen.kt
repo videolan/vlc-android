@@ -209,17 +209,10 @@ fun AudioCategoryScreen(
     var listHeight by remember { mutableIntStateOf(0) }
 
     // Tracks synchronization for Playlists (to support stable IDs and animations)
-    tracksPaged.value?.let { pagedList ->
-        // The PagedList uses placeholders: unloaded items are null at runtime even if typed as non-null
-        val snapshot = pagedList.snapshot().filterNotNull()
-        if (trackList.isEmpty() && snapshot.isNotEmpty()) {
-            snapshot.forEach { if (it.tag == null) it.tag = UUID.randomUUID().toString() }
-            trackList.addAll(snapshot)
-        }
-    }
-
+    // The PagedList is only used as a change signal: it's emitted again each time the provider is refreshed.
+    // All the tracks are loaded, as the PagedList only contains the first page.
     LaunchedEffect(tracksPaged.value) {
-        val snapshot = tracksPaged.value?.snapshot()?.filterNotNull() ?: emptyList()
+        val snapshot = withContext(Dispatchers.IO) { viewModel.tracksProvider.loadAll() }
         if (snapshot.isEmpty()) {
             trackList.clear()
             return@LaunchedEffect
@@ -309,10 +302,7 @@ fun AudioCategoryScreen(
             }
             if (index - 1 == 0) moveDownFocusRequesters[tag]?.requestFocus() else moveUpFocusRequesters[tag]?.requestFocus()
             scope.launch { gridState.requestScrollToItem(index - 1, -(listHeight / 2 - with(density) { 36.dp.toPx() }.toInt())) }
-            scope.launch(Dispatchers.IO) {
-                (item as Playlist).move(index, index - 1)
-                viewModel.refresh()
-            }
+            viewModel.movePlaylistItem(index, index - 1)
         },
         onMoveDown = { index, track ->
             val tag = track.tag!!
@@ -322,10 +312,7 @@ fun AudioCategoryScreen(
             }
             if (index + 1 == trackList.size - 1) moveUpFocusRequesters[tag]?.requestFocus() else moveDownFocusRequesters[tag]?.requestFocus()
             scope.launch { gridState.requestScrollToItem(index + 1, -(listHeight / 2 - with(density) { 36.dp.toPx() }.toInt())) }
-            scope.launch(Dispatchers.IO) {
-                (item as Playlist).move(index, index + 1)
-                viewModel.refresh()
-            }
+            viewModel.movePlaylistItem(index, index + 1)
         },
         onRemove = { index, _ ->
             val nextFocusIndex = if ((index + 1) < trackList.size) index + 1 else if (index > 0) index - 1 else -1
@@ -334,10 +321,7 @@ fun AudioCategoryScreen(
                 nextTrack.tag?.let { removeFocusRequesters[it]?.requestFocus() }
             }
             trackList.removeAt(index)
-            scope.launch(Dispatchers.IO) {
-                (item as Playlist).remove(index)
-                viewModel.refresh()
-            }
+            viewModel.removePlaylistItem(index)
         }
     )
 }

@@ -23,13 +23,19 @@ package org.videolan.vlc.viewmodels.mobile
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import org.videolan.medialibrary.interfaces.media.Album
 import org.videolan.medialibrary.interfaces.media.Artist
+import org.videolan.medialibrary.interfaces.media.Playlist
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.vlc.gui.audio.AudioAlbumsSongsFragment
 import org.videolan.vlc.providers.medialibrary.AlbumsProvider
 import org.videolan.vlc.providers.medialibrary.TracksProvider
 import org.videolan.vlc.viewmodels.MedialibraryViewModel
+import java.util.concurrent.atomic.AtomicInteger
 
 class AlbumSongsViewModel(context: Context, val parent: MediaLibraryItem) : MedialibraryViewModel(context) {
 
@@ -38,6 +44,8 @@ class AlbumSongsViewModel(context: Context, val parent: MediaLibraryItem) : Medi
     override val providers = arrayOf(albumsProvider, tracksProvider)
     val providersInCard = arrayOf(true, false)
     val displayModeKeys = arrayOf("display_mode_albums_song_albums", "display_mode_albums_song_tracks")
+    private val playlistEdits = Channel<(Playlist) -> Unit>(Channel.UNLIMITED)
+    private val pendingPlaylistEdits = AtomicInteger(0)
 
     init {
         when (parent) {
@@ -49,6 +57,26 @@ class AlbumSongsViewModel(context: Context, val parent: MediaLibraryItem) : Medi
         for (i in displayModeKeys.indices) {
             providersInCard[i] = settings.getBoolean(displayModeKeys[i], providersInCard[i])
         }
+        (parent as? Playlist)?.let { playlist ->
+            viewModelScope.launch(Dispatchers.IO) {
+                for (edit in playlistEdits) {
+                    edit(playlist)
+                    // Refresh once all the queued edits are done to avoid showing intermediate states
+                    if (pendingPlaylistEdits.decrementAndGet() == 0) refresh()
+                }
+            }
+        }
+    }
+
+    /**
+     * Edits of the [parent] playlist, applied sequentially in the order they are requested
+     */
+    fun movePlaylistItem(from: Int, to: Int) = editPlaylist { it.move(from, to) }
+    fun removePlaylistItem(position: Int) = editPlaylist { it.remove(position) }
+
+    private fun editPlaylist(edit: (Playlist) -> Unit) {
+        pendingPlaylistEdits.incrementAndGet()
+        playlistEdits.trySend(edit)
     }
 
     class Factory(val context: Context, val parent: MediaLibraryItem): ViewModelProvider.NewInstanceFactory() {
