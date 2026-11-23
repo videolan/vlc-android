@@ -195,14 +195,14 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
             when (ctxMenuItem.id) {
                 CTX_PLAY, CTX_PLAY_ALL -> {
                     if (item is MediaWrapper) viewModel.playVideo(activity as FragmentActivity?, item, position, forceAll = ctxMenuItem.id == CTX_PLAY_ALL, forceAudio = castAsAudio)
-                    else viewModel.play(position)
+                    else viewModel.play(item)
                 }
                 CTX_PLAY_FROM_START -> {
                     if (item is MediaWrapper) viewModel.playVideo(activity as FragmentActivity?, item, position, fromStart = true, forceAudio = castAsAudio)
                 }
                 CTX_PLAY_AS_AUDIO -> {
                     if (item is MediaWrapper) viewModel.playVideo(activity as FragmentActivity?, item, position, forceAudio = true)
-                    else (item as? VideoGroup)?.let { viewModel.play(position) }
+                    else (item as? VideoGroup)?.let { viewModel.play(it) }
                 }
                 CTX_APPEND -> viewModel.append(item)
                 CTX_PLAY_NEXT -> {
@@ -216,7 +216,7 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
                 CTX_INFORMATION -> MediaInfoActivity.start(activity, item.id, item.itemType)
                 CTX_ADD_TO_PLAYLIST -> {
                     if (item is MediaWrapper) (activity as FragmentActivity).addToPlaylist(arrayOf(item), SavePlaylistDialog.KEY_NEW_TRACKS)
-                    else viewModel.addItemToPlaylist(activity as FragmentActivity, position)
+                    else viewModel.addItemToPlaylist(activity as FragmentActivity, item)
                 }
                 CTX_FAV_ADD, CTX_FAV_REMOVE -> coroutineScope.launch { item.isFavorite = ctxMenuItem.id == CTX_FAV_ADD }
                 CTX_DELETE -> { ConfirmDeleteDialog.newInstance(arrayListOf(item)).show((activity as FragmentActivity).supportFragmentManager, ConfirmDeleteDialog::class.simpleName) }

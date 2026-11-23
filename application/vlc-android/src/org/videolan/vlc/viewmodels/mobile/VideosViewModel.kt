@@ -129,7 +129,10 @@ class VideosViewModel(context: Context, type: VideoGroupingType, val folder: Fol
 
     // Folders & Groups
     fun play(position: Int) = viewModelScope.launch {
-        val item = provider.pagedList.value?.get(position) ?: return@launch
+        play(provider.pagedList.value?.get(position) ?: return@launch)
+    }
+
+    fun play(item: MediaLibraryItem) = viewModelScope.launch {
         withContext(Dispatchers.IO) {
             when (item) {
                 is Folder -> item.getAll()
@@ -161,7 +164,10 @@ class VideosViewModel(context: Context, type: VideoGroupingType, val folder: Fol
     }
 
     fun addItemToPlaylist(activity: FragmentActivity, position: Int) = viewModelScope.launch {
-        val item = provider.pagedList.value?.get(position) ?: return@launch
+        addItemToPlaylist(activity, provider.pagedList.value?.get(position) ?: return@launch)
+    }
+
+    fun addItemToPlaylist(activity: FragmentActivity, item: MediaLibraryItem) = viewModelScope.launch {
         withContext(Dispatchers.IO) {
             when (item) {
                 is Folder -> item.getAll()
