@@ -154,12 +154,6 @@ fun ItemOptionsLine(title: String, icon: Int, enabled: Boolean? = false, onClick
     )
 }
 
-object BrowserItemCtxFlags {
-    val isFolderEmpty = 0x10000
-    val hasMedias = 0x20000
-    val hasSubfolders = 0x40000
-}
-
 @Preview(device = "id:tv_1080p")
 @Composable
 private fun ItemOptionsPreview() {

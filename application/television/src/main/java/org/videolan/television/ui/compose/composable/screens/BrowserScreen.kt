@@ -294,7 +294,6 @@ private fun BrowserScreenPreview() {
                     fileBrowserViewModel = null,
                     mainActivityViewModel = null,
                     currentPath = "/",
-                    onItemRendered = {},
                     onClick = { _, _, _ -> },
                     onSidePanelAction = { _, _ -> }
                 )

@@ -32,11 +32,11 @@ import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.interfaces.media.VideoGroup
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.television.R
-import org.videolan.television.ui.compose.composable.components.BrowserItemCtxFlags
 import org.videolan.tools.retrieveParent
 import org.videolan.vlc.gui.dialogs.ContextSheet
 import org.videolan.vlc.gui.dialogs.CtxMenuItem
 import org.videolan.vlc.gui.helpers.MedialibraryUtils
+import org.videolan.vlc.providers.BrowserProvider
 import org.videolan.vlc.providers.NetworkProvider
 import org.videolan.vlc.util.ContextOption
 import org.videolan.vlc.util.ContextOption.*
@@ -59,8 +59,9 @@ typealias CtxClickListener = (MediaLibraryItem, Int, CtxMenuItem) -> Unit
  *
  * @param isRoot The list is the root of a browser
  * @param isGroup The list is the content of a video group
+ * @param browserProvider The provider of a browser list, used to know the folders content
  */
-data class CtxMenuContext(val isRoot: Boolean = false, val isGroup: Boolean = false)
+data class CtxMenuContext(val isRoot: Boolean = false, val isGroup: Boolean = false, val browserProvider: BrowserProvider? = null)
 
 /**
  * Delegate class responsible for handling context menu logic in the Television module.
@@ -122,7 +123,8 @@ class ContextMenuDelegate @Inject constructor() {
                 val media = item as MediaWrapper
                 if (media.type == MediaWrapper.TYPE_DIR) {
                     FlagSet(ContextOption::class.java).apply {
-                        if (media.hasFlag(BrowserItemCtxFlags.isFolderEmpty)) add(CTX_PLAY)
+                        val provider = context.browserProvider
+                        if (provider?.isFolderEmpty(media) == false) add(CTX_PLAY)
                         val isFileBrowser = (entry.providerClass != NetworkProvider::class.java) && (media.uri.scheme == "file")
                         if (!context.isRoot && isFileBrowser) add(CTX_BAN_FOLDER)
                         if (isFileBrowser && !context.isRoot && !MedialibraryUtils.isScanned(media.uri.toString())) {
@@ -130,8 +132,8 @@ class ContextMenuDelegate @Inject constructor() {
                         }
                         if (isFileBrowser) {
                             add(CTX_APPEND)
-                            if (media.hasFlag(BrowserItemCtxFlags.hasMedias)) add(CTX_ADD_FOLDER_PLAYLIST)
-                            if (media.hasFlag(BrowserItemCtxFlags.hasSubfolders)) add(CTX_ADD_FOLDER_AND_SUB_PLAYLIST)
+                            if (provider?.hasMedias(media) == true) add(CTX_ADD_FOLDER_PLAYLIST)
+                            if (provider?.hasSubfolders(media) == true) add(CTX_ADD_FOLDER_AND_SUB_PLAYLIST)
                         }
                     }
                 } else if (media.type == MediaWrapper.TYPE_VIDEO) {

@@ -83,7 +83,6 @@ import org.videolan.medialibrary.stubs.StubMediaWrapper
 import org.videolan.television.R
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.AudioItemPlaceholder
-import org.videolan.television.ui.compose.composable.components.BrowserItemCtxFlags
 import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.LocalCtxMenuContext
 import org.videolan.television.ui.compose.composable.components.rememberRegisteredFocusRequester
@@ -150,11 +149,11 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
 
     val context = LocalContext.current
     val root = fileVM.currentPathEntry.collectAsState()
-    var isFavorite by remember { mutableStateOf(false) }
+    var isFavorite by remember(root.value) { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
     val browserFavRepository = BrowserFavRepository.getInstance(context)
-    LaunchedEffect(Unit) {
+    LaunchedEffect(root.value) {
         isFavorite = (root.value as? MediaWrapper)?.let { browserFavRepository.browserFavExists(it.uri) } == true
     }
 
@@ -186,7 +185,7 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
             if (loading || (items.isEmpty() && isWorking))
                 EmptyLoadingState.LOADING
             else if (items.isEmpty() && !Permissions.canReadStorage(context))
-                EmptyLoadingState.MISSING_AUDIO_PERMISSION
+                EmptyLoadingState.MISSING_PERMISSION
             else if (items.isEmpty())
                 EmptyLoadingState.EMPTY
             else
@@ -291,57 +290,53 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
             }
         }
         val displaySettingsChange by mainVM.currentDisplaySettingsChange.collectAsState()
+        val ctxMenuContext = LocalCtxMenuContext.current.copy(browserProvider = browserModel.provider)
         InvalidationComposable(displaySettingsChange) { invalidate ->
-            BrowserListContent(
-                modifier = modifier,
-                items = items,
-                emptyState = emptyState,
-                inCard = entry.displayInCard(context),
-                isFavorite = isFavorite,
-                entry = entry,
-                descriptionUpdates = descriptionUpdates,
-                fileBrowserViewModel = fileVM,
-                mainActivityViewModel = mainVM,
-                currentPath = path,
-                onItemRendered = { item ->
-                    if (item is MediaWrapper) {
-                        if (browserModel.isFolderEmpty(item)) item.addFlags(BrowserItemCtxFlags.isFolderEmpty)
-                        if (browserModel.provider.hasMedias(item)) item.addFlags(BrowserItemCtxFlags.hasMedias)
-                        if (browserModel.provider.hasSubfolders(item)) item.addFlags(BrowserItemCtxFlags.hasSubfolders)
-                    }
-                },
-                onClick = onClick,
-                onSidePanelAction = { first, second ->
-                    when (first) {
-                        MediaListSidePanelListenerKey.DISPLAY_MODE -> {
-                            val inCard = second as Boolean
-                            Settings.getInstance(context).edit { putBoolean(entry.inCardsKey, inCard) }
-                            invalidate()
-                        }
+            CompositionLocalProvider(LocalCtxMenuContext provides ctxMenuContext) {
+                BrowserListContent(
+                    modifier = modifier,
+                    items = items,
+                    emptyState = emptyState,
+                    inCard = entry.displayInCard(context),
+                    isFavorite = isFavorite,
+                    entry = entry,
+                    descriptionUpdates = descriptionUpdates,
+                    fileBrowserViewModel = fileVM,
+                    mainActivityViewModel = mainVM,
+                    currentPath = path,
+                    onClick = onClick,
+                    onSidePanelAction = { first, second ->
+                        when (first) {
+                            MediaListSidePanelListenerKey.DISPLAY_MODE -> {
+                                val inCard = second as Boolean
+                                Settings.getInstance(context).edit { putBoolean(entry.inCardsKey, inCard) }
+                                invalidate()
+                            }
 
-                        MediaListSidePanelListenerKey.RESUME_PLAYBACK -> Log.w("VLC/BrowserList", "Cannot resume playback for file browser")
+                            MediaListSidePanelListenerKey.RESUME_PLAYBACK -> Log.w("VLC/BrowserList", "Cannot resume playback for file browser")
 
-                        MediaListSidePanelListenerKey.CHANGE_FAVORITE -> {
-                            (root.value as? MediaWrapper)?.let {
-                                coroutineScope.launch {
-                                    if (second as Boolean)
-                                        browserFavRepository.addLocalFavItem(it.uri, it.title, it.artworkURL)
-                                    else
-                                        browserFavRepository.deleteBrowserFav(it.uri)
-                                    isFavorite = second
+                            MediaListSidePanelListenerKey.CHANGE_FAVORITE -> {
+                                (root.value as? MediaWrapper)?.let {
+                                    coroutineScope.launch {
+                                        if (second as Boolean)
+                                            browserFavRepository.addLocalFavItem(it.uri, it.title, it.artworkURL)
+                                        else
+                                            browserFavRepository.deleteBrowserFav(it.uri)
+                                        isFavorite = second
+                                    }
                                 }
                             }
-                        }
 
-                        MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
-                            entry.sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME)
-                            entry.currentSort = browserModel.provider.sort
-                            entry.currentSortDesc = browserModel.provider.desc
-                            mainVM.openDisplaySettings(second as MediaListEntry)
+                            MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
+                                entry.sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME)
+                                entry.currentSort = browserModel.provider.sort
+                                entry.currentSortDesc = browserModel.provider.desc
+                                mainVM.openDisplaySettings(second as MediaListEntry)
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }
@@ -359,7 +354,6 @@ internal fun BrowserListContent(
     fileBrowserViewModel: FileBrowserViewModel? = null,
     mainActivityViewModel: MainActivityViewModel? = null,
     currentPath: String,
-    onItemRendered: (MediaLibraryItem) -> Unit,
     onClick: (MediaLibraryItem, Int, String) -> Unit,
     onSidePanelAction: (MediaListSidePanelListenerKey, Any) -> Unit
 ) {
@@ -445,7 +439,6 @@ internal fun BrowserListContent(
                                 val currentUpdate = if (descriptionUpdates?.first == index) descriptionUpdates.second else null
 
                                 key(itemKey) {
-                                    onItemRendered(item)
                                     val requester = rememberRegisteredFocusRequester(focusRequesters, itemKey)
                                     AudioItemCard(
                                         item, index, entry, Modifier
@@ -481,7 +474,6 @@ internal fun BrowserListContent(
                             val currentUpdate = if (descriptionUpdates?.first == index) descriptionUpdates.second else null
 
                             androidx.compose.runtime.key(itemKey) {
-                                onItemRendered(item)
                                 val requester = rememberRegisteredFocusRequester(focusRequesters, itemKey)
                                 AudioItemList(
                                     item = item,
@@ -548,7 +540,6 @@ private fun BrowserListPreview() {
             fileBrowserViewModel = null,
             mainActivityViewModel = null,
             currentPath = "/",
-            onItemRendered = {},
             onClick = { _, _, _ -> },
             onSidePanelAction = { _, _ -> }
         )
@@ -579,7 +570,6 @@ private fun BrowserListCardPreview() {
             fileBrowserViewModel = null,
             mainActivityViewModel = null,
             currentPath = "/",
-            onItemRendered = {},
             onClick = { _, _, _ -> },
             onSidePanelAction = { _, _ -> }
         )
