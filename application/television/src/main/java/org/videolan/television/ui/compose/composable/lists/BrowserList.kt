@@ -40,19 +40,21 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import org.videolan.television.ui.compose.composable.components.BoundedFocusRequesterMap
 import org.videolan.television.ui.compose.utils.TvGridBringIntoViewSpec
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -70,7 +72,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -344,6 +346,19 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
     }
 }
 
+/**
+ * A [FocusRequester] registered in [registry] with [key] while the caller is in the composition.
+ */
+@Composable
+private fun rememberRegisteredFocusRequester(registry: MutableMap<String, FocusRequester>, key: String): FocusRequester {
+    val requester = remember { FocusRequester() }
+    DisposableEffect(key) {
+        registry[key] = requester
+        onDispose { if (registry[key] === requester) registry.remove(key) }
+    }
+    return requester
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun BrowserListContent(
@@ -371,42 +386,25 @@ internal fun BrowserListContent(
         mutableStateOf(initialFocusedItem) 
     }
     
-    // Stability fix: Maintain a persistent bounded map of requesters.
-    val focusRequesters = remember { BoundedFocusRequesterMap() }
-    
-    // Sync the map with current items immediately during composition
-    // We wrap this in remember(items) to satisfy the @RememberInComposition requirement
-    // while preserving existing FocusRequesters to maintain focus during metadata updates.
-    remember(items) {
-        items.forEach { 
-            val key = (it as? MediaWrapper)?.uri?.toString() ?: it.id.toString()
-            if (!focusRequesters.containsKey(key)) {
-                focusRequesters[key] = FocusRequester()
-            }
-        }
-        true
-    }
+    // Focus requesters of the composed items only: each item registers its requester while it's in the composition
+    val focusRequesters = remember { mutableStateMapOf<String, FocusRequester>() }
 
-    var initialFocusRequested by remember(items, currentPath) { mutableStateOf(false) }
+    // Only reset when changing directory: a refresh of the same directory must not steal the focus back
+    var initialFocusRequested by remember(currentPath) { mutableStateOf(false) }
 
     var currentInCard by rememberSaveable { mutableStateOf(inCard) }
 
     LaunchedEffect(items, currentInCard, initialFocusedItem, currentPath) {
         if (items.isNotEmpty() && !initialFocusRequested) {
-            // Wait for the Lazy container to actually compose and attach at least one child
-            if (currentInCard) {
-                snapshotFlow { gridState.layoutInfo.visibleItemsInfo }.filter { it.isNotEmpty() }.first()
-            } else {
-                snapshotFlow { listState.layoutInfo.visibleItemsInfo }.filter { it.isNotEmpty() }.first()
-            }
-            
             val itemKeys = items.map { (it as? MediaWrapper)?.uri?.toString() ?: it.id.toString() }
-            val targetKey = if (lastFocusedItem.isNotEmpty() && itemKeys.contains(lastFocusedItem)) lastFocusedItem else itemKeys.firstOrNull() ?: ""
-            
-            if (focusRequesters.containsKey(targetKey)) {
-                focusRequesters[targetKey]?.requestFocus()
-                initialFocusRequested = true
-            }
+            val targetIndex = itemKeys.indexOf(lastFocusedItem).coerceAtLeast(0)
+            val targetKey = itemKeys[targetIndex]
+            // The target may be out of the composed items: scroll to it first, then wait for it to be composed
+            if (currentInCard) gridState.scrollToItem(targetIndex) else listState.scrollToItem(targetIndex)
+            val requester = snapshotFlow { focusRequesters[targetKey] }.filterNotNull().first()
+            withFrameNanos { }
+            requester.requestFocus()
+            initialFocusRequested = true
         }
     }
 
@@ -434,10 +432,8 @@ internal fun BrowserListContent(
                 .fillMaxSize()
                 .focusProperties {
                     onEnter = {
-                        val firstKey = items.firstOrNull()?.let { (it as? MediaWrapper)?.uri?.toString() ?: it.id.toString() } ?: ""
-                        val targetKey = if (lastFocusedItem.isNotEmpty()) lastFocusedItem else firstKey
-                        Log.d("BrowserFocus", "Grid onEnter. lastFocusedItem: $lastFocusedItem, targeting: $targetKey")
-                        focusRequesters[targetKey]?.requestFocus()
+                        // Default focus search if the last focused item isn't composed anymore
+                        focusRequesters[lastFocusedItem]?.requestFocus()
                     }
                 }
         ) {
@@ -463,17 +459,13 @@ internal fun BrowserListContent(
 
                                 key(itemKey) {
                                     onItemRendered(item)
-                                    val requester = focusRequesters[itemKey] ?: FocusRequester.Default
+                                    val requester = rememberRegisteredFocusRequester(focusRequesters, itemKey)
                                     AudioItemCard(
                                         item, index, entry, Modifier
                                             .focusRequester(requester)
                                             .onFocusChanged {
-                                                if (it.isFocused) {
-                                                    lastFocusedItem = itemKey
-                                                } else if (lastFocusedItem == itemKey) {
-                                                    Log.d("BrowserFocus", "Item focus LOST: $itemKey. hasFocus: ${it.hasFocus}, isFocused: ${it.isFocused}")
-                                                }
-                                            }, 
+                                                if (it.isFocused) lastFocusedItem = itemKey
+                                            },
                                         spannableDescription = true, 
                                         // Use the update if available, otherwise fallback to item description
                                         description = currentUpdate ?: item.description,
@@ -503,7 +495,7 @@ internal fun BrowserListContent(
 
                             androidx.compose.runtime.key(itemKey) {
                                 onItemRendered(item)
-                                val requester = focusRequesters[itemKey] ?: FocusRequester.Default
+                                val requester = rememberRegisteredFocusRequester(focusRequesters, itemKey)
                                 AudioItemList(
                                     item = item,
                                     position = index,
@@ -511,11 +503,7 @@ internal fun BrowserListContent(
                                     modifier = Modifier
                                         .focusRequester(requester)
                                         .onFocusChanged {
-                                            if (it.isFocused) {
-                                                lastFocusedItem = itemKey
-                                            } else if (lastFocusedItem == itemKey) {
-                                                Log.d("BrowserFocus", "Item focus LOST: $itemKey. hasFocus: ${it.hasFocus}, isFocused: ${it.isFocused}")
-                                            }
+                                            if (it.isFocused) lastFocusedItem = itemKey
                                         },
                                     isFirst = index == 0,
                                     isLast = index == items.size - 1,
