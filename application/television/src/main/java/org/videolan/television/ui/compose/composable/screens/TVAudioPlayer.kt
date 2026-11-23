@@ -25,9 +25,9 @@
 package org.videolan.television.ui.compose.composable.screens
 
 import android.graphics.Bitmap
+import android.net.Uri
 import android.support.v4.media.session.PlaybackStateCompat
 import android.text.format.DateFormat
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
@@ -132,6 +132,7 @@ import org.videolan.tools.KEY_AUDIO_SHOW_BOOKMARK_MARKERS
 import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.MediaPlayer
@@ -169,7 +170,6 @@ import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.tools.KEY_AOUT
 import org.videolan.tools.Settings
 import org.videolan.tools.formatRateString
-import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.dialogs.EqualizerFragmentDialog
@@ -583,27 +583,22 @@ fun ChapterSwitcher(viewModel: PlaylistModel = viewModel()) {
     if (!showChapterButtons) return
 
     viewModel.service?.let { service ->
-        var currentChapters by remember { mutableStateOf<Pair<MediaWrapper, List<MediaPlayer.Chapter>?>?>(null) }
-        viewModel.currentMediaWrapper?.let { media ->
-            if (currentChapters?.first?.uri != media.uri) {
-                service.getChapters(-1)?.let {
-                    currentChapters = Pair(media, it.toList())
+        var chapters by remember(service) { mutableStateOf<List<MediaPlayer.Chapter>?>(null) }
+        var chapterId by remember(service) { mutableIntStateOf(-1) }
+        LaunchedEffect(service) {
+            var mediaUri: Uri? = null
+            // Chapters may not be parsed yet when the media changes: retry until they are available
+            merge(viewModel.dataset.asFlow(), viewModel.progress.asFlow()).collect {
+                val uri = viewModel.currentMediaWrapper?.uri
+                if (uri != mediaUri || chapters.isNullOrEmpty()) {
+                    mediaUri = uri
+                    chapters = service.getChapters(-1)?.toList()
                 }
-            }
-        }
-
-        var chapterId by remember { mutableIntStateOf(-1) }
-        var curChapter by remember { mutableStateOf<Array<MediaPlayer.Chapter>?>(null) }
-        LaunchedEffect(Unit) {
-            viewModel.dataset.asFlow().collect { _ ->
                 chapterId = service.chapterIdx
-                curChapter = service.playlistManager.player.getChapters(-1) as? Array<MediaPlayer.Chapter>
-                if (BuildConfig.DEBUG) Log.d("ChapterTest", "New chapter id is $chapterId // ${curChapter?.contentToString()}")
             }
         }
 
-
-        if (curChapter != null && curChapter!!.isNotEmpty())
+        if (!chapters.isNullOrEmpty())
             Row(
                 modifier = Modifier
                     .padding(horizontal = 32.dp)
@@ -615,26 +610,26 @@ fun ChapterSwitcher(viewModel: PlaylistModel = viewModel()) {
                     painterResource = painterResource(R.drawable.ic_previous_chapter),
                     modifier = Modifier.padding(horizontal = 4.dp)
                 ) {
-                    currentChapters?.second?.let { chapters ->
-                            val chapterIdx = service.chapterIdx
-                                val chapter = chapters[service.chapterIdx]
-                                if (chapter.timeOffset + 5000 > service.getTime())
-                                    service.chapterIdx = chapterIdx.plus(-1).coerceAtLeast(0)
-                                else
-                                    service.chapterIdx = chapterIdx
+                    val chapterIdx = service.chapterIdx
+                    chapters?.getOrNull(chapterIdx)?.let { chapter ->
+                        // Go to the previous chapter in the first 5 seconds, else restart the current one
+                        service.chapterIdx = if (chapter.timeOffset + 5000 > service.getTime())
+                            (chapterIdx - 1).coerceAtLeast(0)
+                        else
+                            chapterIdx
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                currentChapters?.second?.get(chapterId)?.name?.let { Text(it) }
+                chapters?.getOrNull(chapterId)?.name?.let { Text(it) }
                 Spacer(modifier = Modifier.weight(1f))
                 LabeledIconButton(
                     stringResource(R.string.next_chapter),
                     painterResource = painterResource(R.drawable.ic_next_chapter),
                     modifier = Modifier.padding(horizontal = 4.dp)
                 ) {
-                    currentChapters?.second?.let { chapters ->
+                    chapters?.let {
                         val chapterIdx = service.chapterIdx
-                        service.chapterIdx = chapterIdx.plus(1).coerceAtMost(chapters.size - 1)
+                        if (chapterIdx < it.size - 1) service.chapterIdx = chapterIdx + 1
                     }
                 }
             }
