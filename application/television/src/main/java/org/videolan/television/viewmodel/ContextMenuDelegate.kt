@@ -136,6 +136,10 @@ class ContextMenuDelegate @Inject constructor() {
                     createCtxTrackFlags().apply {
                         if (media.isFavorite) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
                         if (media.artistId != media.albumArtistId) add(CTX_GO_TO_ALBUM_ARTIST)
+                        if (media.albumId <= 0L) {
+                            remove(CTX_GO_TO_ALBUM)
+                            remove(CTX_GO_TO_ARTIST)
+                        }
                     }
                 }
             }

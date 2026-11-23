@@ -257,7 +257,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                         CTX_APPEND -> MediaUtils.appendMedia(activity, item.tracks, showSnackbar)
                         CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
                         CTX_INFORMATION -> MediaInfoActivity.start(activity!!, item.id, item.itemType)
-                        CTX_GO_TO_ARTIST -> coroutineScope.launch(Dispatchers.IO) { TvUtil.openAudioCategory(activity, item.retrieveAlbumArtist()) }
+                        CTX_GO_TO_ARTIST -> coroutineScope.launch(Dispatchers.IO) { item.retrieveAlbumArtist()?.let { TvUtil.openAudioCategory(activity, it) } }
                         CTX_ADD_TO_PLAYLIST -> (activity as FragmentActivity).addToPlaylist(item.tracks, SavePlaylistDialog.KEY_NEW_TRACKS)
                         CTX_FAV_ADD, CTX_FAV_REMOVE -> coroutineScope.launch { withContext(Dispatchers.IO) { item.isFavorite = ctxMenuItem.id == CTX_FAV_ADD } }
                         CTX_DELETE -> {
@@ -310,8 +310,8 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                         CTX_APPEND -> MediaUtils.appendMedia(activity, item.tracks, showSnackbar)
                         CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
                         CTX_INFORMATION -> MediaInfoActivity.start(activity!!, item.id, item.itemType)
-                        CTX_GO_TO_ALBUM -> coroutineScope.launch(Dispatchers.IO) { TvUtil.openAudioCategory(activity, (item as MediaWrapper).album) }
-                        CTX_GO_TO_ARTIST -> coroutineScope.launch(Dispatchers.IO) { TvUtil.openAudioCategory(activity, (item as MediaWrapper).album.retrieveAlbumArtist()) }
+                        CTX_GO_TO_ALBUM -> coroutineScope.launch(Dispatchers.IO) { (item as MediaWrapper).album?.let { TvUtil.openAudioCategory(activity, it) } }
+                        CTX_GO_TO_ARTIST -> coroutineScope.launch(Dispatchers.IO) { (item as MediaWrapper).album?.retrieveAlbumArtist()?.let { TvUtil.openAudioCategory(activity, it) } }
                         CTX_ADD_TO_PLAYLIST -> (activity as FragmentActivity).addToPlaylist(item.tracks, SavePlaylistDialog.KEY_NEW_TRACKS)
                         CTX_FAV_ADD, CTX_FAV_REMOVE -> coroutineScope.launch { withContext(Dispatchers.IO) { item.isFavorite = ctxMenuItem.id == CTX_FAV_ADD } }
                         CTX_DELETE -> {

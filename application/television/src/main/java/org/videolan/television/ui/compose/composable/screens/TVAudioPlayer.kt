@@ -896,13 +896,16 @@ private fun AudioPlayerQueueItemDropdown(expanded: Boolean, item: MediaWrapper, 
             MediaInfoActivity.start(activity!!, item.id, item.itemType)
             onDismiss()
         }
-        ItemOptionsLine(stringResource(R.string.go_to_album), R.drawable.ic_album) {
-            coroutineScope.launch(Dispatchers.IO) { TvUtil.openAudioCategory(activity!!, item.album) }
-            onDismiss()
-        }
-        ItemOptionsLine(stringResource(R.string.go_to_artist), R.drawable.ic_no_artist) {
-            coroutineScope.launch(Dispatchers.IO) { TvUtil.openAudioCategory(activity!!, item.album.retrieveAlbumArtist()) }
-            onDismiss()
+        // Streams and media not in the medialibrary have no album
+        if (item.albumId > 0L) {
+            ItemOptionsLine(stringResource(R.string.go_to_album), R.drawable.ic_album) {
+                coroutineScope.launch(Dispatchers.IO) { item.album?.let { TvUtil.openAudioCategory(activity!!, it) } }
+                onDismiss()
+            }
+            ItemOptionsLine(stringResource(R.string.go_to_artist), R.drawable.ic_no_artist) {
+                coroutineScope.launch(Dispatchers.IO) { item.album?.retrieveAlbumArtist()?.let { TvUtil.openAudioCategory(activity!!, it) } }
+                onDismiss()
+            }
         }
         ItemOptionsLine(stringResource(R.string.add_to_playlist), R.drawable.ic_addtoplaylist) {
             (activity as FragmentActivity).addToPlaylist(item.tracks, SavePlaylistDialog.KEY_NEW_TRACKS)
