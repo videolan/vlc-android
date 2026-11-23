@@ -25,7 +25,6 @@
 package org.videolan.television.ui.compose.composable.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
@@ -56,8 +55,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import org.videolan.medialibrary.media.MediaLibraryItem
-import org.videolan.television.ui.compose.theme.Orange50
 import org.videolan.television.ui.compose.utils.TvGridBringIntoViewSpec
 
 /**
@@ -73,11 +73,14 @@ class BoundedFocusRequesterMap(
     }
 }
 
-private fun getItemKey(item: MediaLibraryItem, index: Int): String {
+/**
+ * Stable key of an item. Ids are only unique per type (e.g. a video group and a video can share an id).
+ */
+private fun getItemKey(item: MediaLibraryItem): String {
     return if (item.id != 0L) {
-        item.id.toString()
+        "${item.itemType}_${item.id}"
     } else {
-        "0_${item.itemType}_${item.title}_$index"
+        "0_${item.itemType}_${System.identityHashCode(item)}"
     }
 }
 
@@ -125,6 +128,7 @@ fun PaginatedGrid(
             focusRestored = false
         }
     }
+    val isRefreshing = items.loadState.refresh is LoadState.Loading
 
     CompositionLocalProvider(LocalBringIntoViewSpec provides TvGridBringIntoViewSpec) {
         LazyVerticalGrid(
@@ -143,11 +147,13 @@ fun PaginatedGrid(
             contentPadding = contentPadding,
             state = listState
         ) {
-            items(count = items.itemCount) { index ->
-                // Accessing loadState and refreshVersion here triggers recomposition
-                val isRefreshing = items.loadState.refresh is LoadState.Loading
+            items(
+                count = items.itemCount,
+                key = items.itemKey { getItemKey(it) },
+                contentType = items.itemContentType { it.itemType }
+            ) { index ->
                 items[index]?.let { video ->
-                    val itemKey = getItemKey(video, index)
+                    val itemKey = getItemKey(video)
                     val requester = focusRequesters.getOrPut(itemKey) { FocusRequester() }
 
                     if (!focusRestored && itemKey == lastFocusedItemKey && !isRefreshing) {
@@ -166,11 +172,7 @@ fun PaginatedGrid(
                                 }
                             }
                             .focusRequester(requester))
-                } ?: Box(modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .background(Orange50))
-
+                } ?: appendPlaceholder()
             }
 
             if (items.loadState.append == LoadState.Loading) {
@@ -221,6 +223,7 @@ fun PaginatedList(
             focusRestored = false
         }
     }
+    val isRefreshing = items.loadState.refresh is LoadState.Loading
 
     LazyColumn(
         modifier = modifier
@@ -236,11 +239,13 @@ fun PaginatedList(
         contentPadding = contentPadding,
         state = listState
     ) {
-        items(count = items.itemCount) { index ->
-            // Accessing loadState and refreshVersion here triggers recomposition
-            val isRefreshing = items.loadState.refresh is LoadState.Loading
+        items(
+            count = items.itemCount,
+            key = items.itemKey { getItemKey(it) },
+            contentType = items.itemContentType { it.itemType }
+        ) { index ->
             items[index]?.let { video ->
-                val itemKey = getItemKey(video, index)
+                val itemKey = getItemKey(video)
                 val requester = focusRequesters.getOrPut(itemKey) { FocusRequester() }
 
                 if (!focusRestored && itemKey == lastFocusedItemKey && !isRefreshing) {
@@ -259,11 +264,7 @@ fun PaginatedList(
                             }
                         }
                         .focusRequester(requester))
-            } ?: Box(modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .background(Orange50))
-
+            } ?: appendPlaceholder()
         }
 
         if (items.loadState.append == LoadState.Loading) {
