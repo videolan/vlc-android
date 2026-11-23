@@ -15,6 +15,8 @@ import org.videolan.television.util.EXTRA_ITEM
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.DialogActivity
 import org.videolan.vlc.media.MediaUtils
+import java.security.SecureRandom
+import kotlin.math.min
 
 object TvUtil {
 
@@ -69,6 +71,14 @@ object TvUtil {
             }
             is MediaLibraryItem -> openAudioCategory(activity, item)
         }
+    }
+
+    /**
+     * Play the tracks of [item] shuffled, starting from a random track of the first page
+     */
+    fun playShuffled(context: Context, item: MediaLibraryItem) {
+        if (item.tracksCount <= 0) return
+        MediaUtils.playTracks(context, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
     }
 
     private fun playAudioList(activity: Activity, list: List<MediaWrapper>, position: Int) {

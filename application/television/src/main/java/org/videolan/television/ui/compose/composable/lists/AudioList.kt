@@ -73,7 +73,6 @@ import org.videolan.medialibrary.interfaces.media.Genre
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.interfaces.media.Playlist
 import org.videolan.medialibrary.media.MediaLibraryItem
-import org.videolan.resources.MEDIALIBRARY_PAGE_SIZE
 import org.videolan.resources.PLAYLIST_TYPE_AUDIO
 import org.videolan.resources.PLAYLIST_TYPE_VIDEO
 import org.videolan.television.R
@@ -131,8 +130,6 @@ import org.videolan.vlc.util.Permissions
 import org.videolan.vlc.util.share
 import org.videolan.vlc.viewmodels.mobile.AudioBrowserViewModel
 import org.videolan.vlc.viewmodels.mobile.PlaylistsViewModel
-import java.security.SecureRandom
-import kotlin.math.min
 
 
 @Composable
@@ -241,7 +238,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                 is Artist -> {
                     when(ctxMenuItem.id) {
                         CTX_PLAY -> MediaUtils.playTracks(activity, item, 0)
-                        CTX_PLAY_SHUFFLE -> MediaUtils.playTracks(activity, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
+                        CTX_PLAY_SHUFFLE -> TvUtil.playShuffled(activity, item)
                         CTX_APPEND -> MediaUtils.appendMedia(activity, item.tracks, showSnackbar)
                         CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
                         CTX_INFORMATION -> MediaInfoActivity.start(activity!!, item.id, item.itemType)
@@ -253,7 +250,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                 is Album -> {
                     when(ctxMenuItem.id) {
                         CTX_PLAY -> MediaUtils.playTracks(activity, item, 0)
-                        CTX_PLAY_SHUFFLE -> MediaUtils.playTracks(activity, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
+                        CTX_PLAY_SHUFFLE -> TvUtil.playShuffled(activity, item)
                         CTX_APPEND -> MediaUtils.appendMedia(activity, item.tracks, showSnackbar)
                         CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
                         CTX_INFORMATION -> MediaInfoActivity.start(activity!!, item.id, item.itemType)
@@ -269,7 +266,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                 is Genre -> {
                     when(ctxMenuItem.id) {
                         CTX_PLAY -> MediaUtils.playTracks(activity, item, 0)
-                        CTX_PLAY_SHUFFLE -> MediaUtils.playTracks(activity, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
+                        CTX_PLAY_SHUFFLE -> TvUtil.playShuffled(activity, item)
                         CTX_APPEND -> MediaUtils.appendMedia(activity, item.tracks, showSnackbar)
                         CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
                         CTX_INFORMATION -> MediaInfoActivity.start(activity!!, item.id, item.itemType)
@@ -281,7 +278,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                 is Playlist -> {
                     when(ctxMenuItem.id) {
                         CTX_PLAY -> MediaUtils.playTracks(activity, item, 0)
-                        CTX_PLAY_SHUFFLE -> MediaUtils.playTracks(activity, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
+                        CTX_PLAY_SHUFFLE -> TvUtil.playShuffled(activity, item)
                         CTX_APPEND -> MediaUtils.appendMedia(activity, item.tracks, showSnackbar)
                         CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
                         CTX_PLAY_AS_AUDIO -> coroutineScope.launch(Dispatchers.IO) {

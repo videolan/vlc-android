@@ -79,7 +79,6 @@ import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.medialibrary.media.Storage
 import org.videolan.medialibrary.stubs.StubMediaWrapper
-import org.videolan.resources.MEDIALIBRARY_PAGE_SIZE
 import org.videolan.television.R
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.AudioItemPlaceholder
@@ -129,9 +128,7 @@ import org.videolan.vlc.util.MediaListEntry
 import org.videolan.vlc.util.Permissions
 import org.videolan.vlc.viewmodels.browser.BrowserModel
 import org.videolan.vlc.viewmodels.browser.TYPE_FILE
-import java.security.SecureRandom
 import java.util.LinkedList
-import kotlin.math.min
 
 @Composable
 fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivityViewModel? = null, fileBrowserViewModel: FileBrowserViewModel? = null) {
@@ -231,7 +228,7 @@ fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivi
 //                    scheduler.startAction(MSG_HIDE_ENQUEUING)
                     activity.let { MediaUtils.openList(it, mediaLocations, positionInPlaylist, shuffle = PlaylistManager.shuffling.value) }
                 }
-                CTX_PLAY_SHUFFLE -> MediaUtils.playTracks(activity, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
+                CTX_PLAY_SHUFFLE -> TvUtil.playShuffled(activity, item)
                 CTX_PLAY_AS_AUDIO -> coroutineScope.launch(Dispatchers.IO) {
                     item.tracks?.let { trackArray ->
                         MediaUtils.openList(activity, trackArray.map {

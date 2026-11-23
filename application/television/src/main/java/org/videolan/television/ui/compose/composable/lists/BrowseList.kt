@@ -55,7 +55,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.media.MediaLibraryItem
-import org.videolan.resources.MEDIALIBRARY_PAGE_SIZE
 import org.videolan.television.R
 import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.TvUtil
@@ -81,8 +80,6 @@ import org.videolan.vlc.viewmodels.browser.BrowserFavoritesModel
 import org.videolan.vlc.viewmodels.browser.BrowserModel
 import org.videolan.vlc.viewmodels.browser.NetworkModel
 import org.videolan.vlc.viewmodels.browser.TYPE_STORAGE
-import java.security.SecureRandom
-import kotlin.math.min
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -133,7 +130,7 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
         }
         when(ctxMenuItem.id) {
             CTX_PLAY -> MediaUtils.openMedia(activity, (item as MediaWrapper))
-            CTX_PLAY_SHUFFLE -> MediaUtils.playTracks(activity!!, item, SecureRandom().nextInt(min(item.tracksCount, MEDIALIBRARY_PAGE_SIZE)), true)
+            CTX_PLAY_SHUFFLE -> TvUtil.playShuffled(activity!!, item)
             CTX_APPEND -> MediaUtils.appendMedia(activity!!, item.tracks, showSnackbar)
             CTX_PLAY_NEXT -> MediaUtils.insertNext(activity, item.tracks, showSnackbar)
             CTX_INFORMATION -> MediaInfoActivity.start(activity!!, item.id, item.itemType)
