@@ -28,6 +28,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,9 +42,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -103,15 +106,18 @@ private fun VlcEmptyViewLoader(
 ) {
     state?.let {
         Box(modifier = modifier) {
-            // Keep content in the tree to maintain focus during loading or empty states.
-            // We only exclude EMPTY_FAVORITES and NONE because they render content() directly in their branches.
-            if (state != EmptyLoadingState.NONE) {
-                Box(
-                    modifier = Modifier
-                        .drawWithContent { }
-                ) {
-                    content()
-                }
+            // The content is always composed at the same place, so that its state (scroll, focus, ...) is kept
+            // when the state changes. It's only hidden when it can't be used: not drawn, not focusable, not accessible.
+            // In EMPTY_FAVORITES, it's shown to keep the side panel (and its favorites filter) available.
+            val showContent = state == EmptyLoadingState.NONE || state == EmptyLoadingState.EMPTY_FAVORITES
+            Box(
+                modifier = if (showContent) Modifier else Modifier
+                    .drawWithContent { }
+                    .clearAndSetSemantics { }
+                    .focusProperties { onEnter = { cancelFocusChange() } }
+                    .focusGroup()
+            ) {
+                content()
             }
 
             when (state) {
@@ -252,7 +258,7 @@ private fun VlcEmptyViewLoader(
                     }
                 }
 
-                EmptyLoadingState.NONE -> content()
+                EmptyLoadingState.NONE -> {}
             }
         }
     }
