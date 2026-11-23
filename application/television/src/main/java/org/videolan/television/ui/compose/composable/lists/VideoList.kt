@@ -264,7 +264,8 @@ private fun VideoListContent(modifier: Modifier, folder: Folder?, group: VideoGr
             }
         }
 
-        val emptyState = if (videos.loadState.refresh == LoadState.Loading || (videos.itemCount == 0 && isWorking && !viewModel.provider.onlyFavorites))
+        // Refreshing a non empty list keeps it displayed
+        val emptyState = if ((videos.loadState.refresh == LoadState.Loading && videos.itemCount == 0) || (videos.itemCount == 0 && isWorking && !viewModel.provider.onlyFavorites))
             EmptyLoadingState.LOADING
         else if (videos.itemCount == 0 && !Permissions.canReadStorage(context))
             EmptyLoadingState.MISSING_PERMISSION

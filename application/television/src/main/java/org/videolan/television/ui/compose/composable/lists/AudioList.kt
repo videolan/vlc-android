@@ -318,7 +318,8 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
             if (BuildConfig.DEBUG) Log.d("CtxClickListener", "Ctx clicked: ${ctxMenuItem.id} for $item in list $entry")
         }
 
-        val emptyState = if (audios.loadState.refresh == LoadState.Loading || (audios.itemCount == 0 && isWorking && !provider.onlyFavorites))
+        // Refreshing a non empty list keeps it displayed
+        val emptyState = if ((audios.loadState.refresh == LoadState.Loading && audios.itemCount == 0) || (audios.itemCount == 0 && isWorking && !provider.onlyFavorites))
             EmptyLoadingState.LOADING
         else if (audios.itemCount == 0 && !Permissions.canReadStorage(context))
             EmptyLoadingState.MISSING_PERMISSION
