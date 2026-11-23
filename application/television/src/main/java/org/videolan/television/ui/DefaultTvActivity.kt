@@ -143,19 +143,18 @@ open class DefaultTvActivity : AppCompatActivity(), IDialogManager {
             val items: List<MediaLibraryItem> = bundle.parcelableList(CONFIRM_DELETE_DIALOG_MEDIALIST) ?: listOf()
             val type = bundle.getInt(CONFIRM_DELETE_DIALOG_RESULT_TYPE)
             if (type == CONFIRM_DELETE_DIALOG_RESULT_DEFAULT_VALUE) {
-                for (item in items) {
-                    items.forEach { mw ->
-                        if (mw is MediaWrapper) {
-                            val deleteAction = Runnable {
-                                lifecycleScope.launch {
-                                    MediaUtils.deleteItem(this@DefaultTvActivity, mw) { UiTools.snacker(this@DefaultTvActivity, getString(R.string.msg_delete_failed, mw.title)) }
-                                }
+                val onDeleteFailed: (MediaLibraryItem) -> Unit = {
+                    UiTools.snacker(this@DefaultTvActivity, getString(R.string.msg_delete_failed, it.title))
+                }
+                items.forEach { item ->
+                    if (item is MediaWrapper) {
+                        val deleteAction = Runnable {
+                            lifecycleScope.launch {
+                                MediaUtils.deleteItem(this@DefaultTvActivity, item, onDeleteFailed)
                             }
-                            if (Permissions.checkWritePermission(this, (item as MediaWrapper), deleteAction)) deleteAction.run()
-                        } else MediaUtils.deleteItem(this, item) {
-//                            onDeleteFailed(it)
                         }
-                    }
+                        if (Permissions.checkWritePermission(this, item, deleteAction)) deleteAction.run()
+                    } else MediaUtils.deleteItem(this, item, onDeleteFailed)
                 }
             } else if (type == CONFIRM_DELETE_DIALOG_RESULT_BAN_FOLDER) {
                 items.forEach {
