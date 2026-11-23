@@ -204,7 +204,7 @@ fun TVAudioPlayer(
     var showAudioControlsBottomSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        Settings.setAudioControlsChangeListener {
+        Settings.audioControlsChanges.collect {
             showBlurredBackground = settings.getBoolean(KEY_BLURRED_COVER_BACKGROUND, true)
         }
     }
