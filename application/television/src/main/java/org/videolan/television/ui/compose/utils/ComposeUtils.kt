@@ -42,10 +42,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -80,6 +80,8 @@ import org.videolan.vlc.R
 import org.videolan.vlc.gui.helpers.AudioUtil
 import org.videolan.vlc.util.fileReplacementMarker
 import org.videolan.vlc.util.folderReplacementMarker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 
@@ -259,11 +261,8 @@ val TvGridBringIntoViewSpec = object : BringIntoViewSpec {
 
 @Composable
 fun rememberAudioCoverBitmap(coverUrl: String?, size: Int): Bitmap? {
-    var bitmap by remember(coverUrl) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(coverUrl) {
-        if (coverUrl != null) {
-            bitmap = AudioUtil.readCoverBitmap(Uri.decode(coverUrl), size)
-        }
+    val bitmap by produceState<Bitmap?>(null, coverUrl, size) {
+        value = coverUrl?.let { withContext(Dispatchers.IO) { AudioUtil.readCoverBitmap(Uri.decode(it), size) } }
     }
     return bitmap
 }

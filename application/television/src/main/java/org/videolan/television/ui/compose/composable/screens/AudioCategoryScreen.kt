@@ -119,6 +119,7 @@ import androidx.palette.graphics.Palette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.Album
@@ -245,17 +246,22 @@ fun AudioCategoryScreen(
     }
 
     LaunchedEffect(item) {
-        val bitmap = when (item) {
-            is Playlist -> ThumbnailsProvider.getPlaylistOrGenreImage("playlist:${item.id}_500", item.tracks.toList(), 500)
-            is Genre -> ThumbnailsProvider.getPlaylistOrGenreImage("genre:${item.id}_500", item.tracks.toList(), 500)
-            else -> item.artworkMrl?.let { mrl -> AudioUtil.readCoverBitmap(Uri.decode(mrl), 500) }
+        val bitmap = withContext(Dispatchers.IO) {
+            when (item) {
+                is Playlist -> ThumbnailsProvider.getPlaylistOrGenreImage("playlist:${item.id}_500", item.tracks.toList(), 500)
+                is Genre -> ThumbnailsProvider.getPlaylistOrGenreImage("genre:${item.id}_500", item.tracks.toList(), 500)
+                else -> item.artworkMrl?.let { mrl -> AudioUtil.readCoverBitmap(Uri.decode(mrl), 500) }
+            }
         }
         coverBitmap = bitmap
         bitmap?.let {
-            blurredCover = UiTools.blurBitmap(it, 15f)
-            Palette.from(it).generate().let { palette ->
-                darkMutedColor = palette.darkMutedSwatch?.rgb?.let { rgb -> Color(rgb) }
-                    ?: palette.darkVibrantSwatch?.rgb?.let { rgb -> Color(rgb) }
+            withContext(Dispatchers.Default) {
+                val blurred = UiTools.blurBitmap(it, 15f)
+                val palette = Palette.from(it).generate()
+                blurred to (palette.darkMutedSwatch?.rgb ?: palette.darkVibrantSwatch?.rgb)
+            }.let { (blurred, rgb) ->
+                blurredCover = blurred
+                darkMutedColor = rgb?.let { Color(it) }
             }
         }
     }
@@ -627,10 +633,13 @@ private fun AudioCategoryTabs(
 fun AudioCategoryHeaderArt(item: MediaLibraryItem, modifier: Modifier = Modifier, bitmap: Bitmap? = null) {
     val mapBitmap: MutableState<Bitmap?> = remember { mutableStateOf(null) }
     LaunchedEffect(item, bitmap) {
-        if (bitmap != null) mapBitmap.value = bitmap
-        else if (item is Playlist) mapBitmap.value = ThumbnailsProvider.getPlaylistOrGenreImage("playlist:${item.id}_300", item.tracks.toList(), 300)
-        else if (item is Genre) mapBitmap.value = ThumbnailsProvider.getPlaylistOrGenreImage("genre:${item.id}_300", item.tracks.toList(), 300)
-        else item.artworkMrl?.let { mrl -> mapBitmap.value = AudioUtil.readCoverBitmap(Uri.decode(mrl), 300) }
+        mapBitmap.value = bitmap ?: withContext(Dispatchers.IO) {
+            when (item) {
+                is Playlist -> ThumbnailsProvider.getPlaylistOrGenreImage("playlist:${item.id}_300", item.tracks.toList(), 300)
+                is Genre -> ThumbnailsProvider.getPlaylistOrGenreImage("genre:${item.id}_300", item.tracks.toList(), 300)
+                else -> item.artworkMrl?.let { mrl -> AudioUtil.readCoverBitmap(Uri.decode(mrl), 300) }
+            }
+        }
     }
 
     val isRound = item is Artist || item is Genre
