@@ -60,8 +60,10 @@ import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.ContentLine
 import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
+import org.videolan.television.ui.compose.composable.components.LocalCtxMenuContext
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.utils.TvContentLineBringIntoViewSpec
+import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
 import org.videolan.vlc.BuildConfig
@@ -165,40 +167,46 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
             val favoritesModelDescriptionUpdates = favoritesModel.provider.descriptionUpdate.observeAsState()
             if (!favorites.isNullOrEmpty())
                 InvalidationComposable(favoritesModelDescriptionUpdates.value) {
-                    ContentLine(
-                        favorites,
-                        MediaListEntry.BROWSER.apply { isRoot = true },
-                        false,
-                        R.string.favorites,
-                        titleFocusable = false,
-                        spannableDescription = true,
-                        onItemClick = { onClick(favorites!![it], it) })
+                    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
+                        ContentLine(
+                            favorites,
+                            MediaListEntry.BROWSER,
+                            false,
+                            R.string.favorites,
+                            titleFocusable = false,
+                            spannableDescription = true,
+                            onItemClick = { onClick(favorites!![it], it) })
+                    }
                 }
 
             val storagesModelDescriptionUpdates = browserModel.provider.descriptionUpdate.observeAsState()
 
             if (!storages.isNullOrEmpty())
                 InvalidationComposable(storagesModelDescriptionUpdates.value) {
-                    ContentLine(
-                        storages,
-                        MediaListEntry.BROWSER.apply { isRoot = true },
-                        false,
-                        R.string.browser_storages,
-                        titleFocusable = false,
-                        spannableDescription = true,
-                        onItemClick = { onClick(storages!![it], it) })
+                    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
+                        ContentLine(
+                            storages,
+                            MediaListEntry.BROWSER,
+                            false,
+                            R.string.browser_storages,
+                            titleFocusable = false,
+                            spannableDescription = true,
+                            onItemClick = { onClick(storages!![it], it) })
+                    }
                 }
             InvalidationComposable(networks.value) {
                 if (!networks.value.isEmpty())
-                    ContentLine(
-                        networks.value,
-                        MediaListEntry.BROWSER.apply { isRoot = true },
-                        false,
-                        R.string.network_browsing,
-                        titleFocusable = false,
-                        browserRoot = true,
-                        spannableDescription = true,
-                        onItemClick = { index -> onClick(networks.value[index], index) })
+                    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
+                        ContentLine(
+                            networks.value,
+                            MediaListEntry.BROWSER,
+                            false,
+                            R.string.network_browsing,
+                            titleFocusable = false,
+                            browserRoot = true,
+                            spannableDescription = true,
+                            onItemClick = { index -> onClick(networks.value[index], index) })
+                    }
             }
         }
     }

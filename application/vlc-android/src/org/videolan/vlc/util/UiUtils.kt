@@ -46,7 +46,7 @@ enum class MediaListEntry(
     val defaultInCard: Boolean,
     val onlyFavsKey: String,
     val defaultPlaybackActionMediaType: DefaultPlaybackActionMediaType,
-    var providerClass: Class<*>
+    val providerClass: Class<*>
 ) {
     ARTISTS(
         inCardsKey = "display_mode_audio_browser_artists",
@@ -143,8 +143,6 @@ enum class MediaListEntry(
     lateinit var sorts: List<Int>
     var  currentSort: Int = Medialibrary.SORT_DEFAULT
     var  currentSortDesc: Boolean = false
-    var isRoot = false
-    var isGroup = false
 
     /**
      * Display this entry in cards

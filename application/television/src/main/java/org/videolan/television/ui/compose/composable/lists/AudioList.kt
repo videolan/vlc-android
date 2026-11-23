@@ -197,12 +197,6 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
             invalidate()
         }
 
-        entry.sorts  = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
-            provider.canSortBy(it)
-        }
-        entry.currentSort = provider.sort
-        entry.currentSortDesc = provider.desc
-
         val audios = provider.pager.collectAsLazyPagingItems()
         var inCard by rememberSaveable { mutableStateOf(entry.displayInCard(context)) }
 
@@ -435,6 +429,11 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                                 MediaUtils.loadlastPlaylist(context, PLAYLIST_TYPE_AUDIO)
                         }
                         MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
+                            entry.sorts  = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
+                                provider.canSortBy(it)
+                            }
+                            entry.currentSort = provider.sort
+                            entry.currentSortDesc = provider.desc
                             mainActivityViewModel?.openDisplaySettings(second as MediaListEntry)
                         }
                         else -> Log.w("VLC/AudioList", "Side panel action not handled: $first")

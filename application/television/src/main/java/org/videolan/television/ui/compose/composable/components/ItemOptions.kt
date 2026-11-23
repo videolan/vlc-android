@@ -40,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -54,12 +55,18 @@ import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.television.ui.compose.theme.White
 import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.viewmodel.CtxClickListener
+import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.dialogs.CtxMenuItem
 import org.videolan.vlc.gui.dialogs.Simple
 import org.videolan.vlc.util.ContextOption
 import org.videolan.vlc.util.MediaListEntry
+
+/**
+ * State of the list containing the items, used to compute their context menu. Provided by the lists.
+ */
+val LocalCtxMenuContext = compositionLocalOf { CtxMenuContext() }
 
 /**
  * Handles the context menu clicks of the [entry] lists while in the composition.
@@ -78,7 +85,7 @@ fun CtxClickListenerEffect(mainActivityViewModel: MainActivityViewModel?, entry:
 @Composable
 fun ItemOptions(item: MediaLibraryItem, position: Int, entry: MediaListEntry, onDismiss: () -> Unit, mainActivityViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
     val activity = LocalActivity.current
-    val items = mainActivityViewModel?.getFlags(activity!!, entry, item) ?: return
+    val items = mainActivityViewModel?.getFlags(activity!!, entry, item, LocalCtxMenuContext.current) ?: return
     ItemOptions(
         title = item.title,
         items = items,

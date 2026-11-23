@@ -84,6 +84,7 @@ import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.AudioItemPlaceholder
 import org.videolan.television.ui.compose.composable.components.BrowserItemCtxFlags
 import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
+import org.videolan.television.ui.compose.composable.components.LocalCtxMenuContext
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.MediaGridPlaceholder
 import org.videolan.television.ui.compose.composable.components.MediaListPlaceholder
@@ -95,6 +96,7 @@ import org.videolan.television.ui.compose.composable.items.AudioItemCard
 import org.videolan.television.ui.compose.composable.items.AudioItemList
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.viewmodel.FileBrowserViewModel
+import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
 import org.videolan.tools.Settings
@@ -133,8 +135,16 @@ import java.util.LinkedList
 
 @Composable
 fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivityViewModel? = null, fileBrowserViewModel: FileBrowserViewModel? = null) {
-    val mainVM = mainActivityViewModel ?: if (LocalInspectionMode.current) viewModel() else hiltViewModel()
     val fileVM = fileBrowserViewModel ?: if (LocalInspectionMode.current) viewModel() else hiltViewModel()
+    val root by fileVM.currentPathEntry.collectAsState()
+    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = (root as? MediaWrapper)?.uri.toString().isEmpty())) {
+        BrowserListContent(modifier, mainActivityViewModel, fileVM)
+    }
+}
+
+@Composable
+private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainActivityViewModel?, fileVM: FileBrowserViewModel) {
+    val mainVM = mainActivityViewModel ?: if (LocalInspectionMode.current) viewModel() else hiltViewModel()
 
     val context = LocalContext.current
     val root = fileVM.currentPathEntry.collectAsState()
@@ -164,7 +174,6 @@ fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivi
             extras = browserExtras,
             key = path
         )
-        entry.providerClass = browserModel.provider::class.java
         browserModel.dataset.convertToFlow()
         val items by browserModel.dataset.datasetFlow.collectAsState()
         val loading by browserModel.loading.observeAsState(false)
@@ -198,10 +207,6 @@ fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivi
                 fileVM.setCurrentPathEntry(item, lastFocusedKey)
         }
 
-        entry.sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME)
-        entry.currentSort = browserModel.provider.sort
-        entry.currentSortDesc = browserModel.provider.desc
-        entry.isRoot = (root.value as? MediaWrapper)?.uri.toString().isEmpty()
         CtxClickListenerEffect(mainVM, entry) { item, _, ctxMenuItem ->
             if (BuildConfig.DEBUG) Log.d("CtxClickListener", "Ctx clicked: ${ctxMenuItem.id} for $item in list $entry")
             val showSnackbar: (String) -> Unit = {
@@ -327,6 +332,9 @@ fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivi
                         }
 
                         MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
+                            entry.sorts = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME)
+                            entry.currentSort = browserModel.provider.sort
+                            entry.currentSortDesc = browserModel.provider.desc
                             mainVM.openDisplaySettings(second as MediaListEntry)
                         }
                     }

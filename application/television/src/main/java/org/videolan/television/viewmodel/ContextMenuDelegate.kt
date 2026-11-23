@@ -55,6 +55,14 @@ import javax.inject.Inject
 typealias CtxClickListener = (MediaLibraryItem, Int, CtxMenuItem) -> Unit
 
 /**
+ * State of the list showing the context menu, used to compute the available actions.
+ *
+ * @param isRoot The list is the root of a browser
+ * @param isGroup The list is the content of a video group
+ */
+data class CtxMenuContext(val isRoot: Boolean = false, val isGroup: Boolean = false)
+
+/**
  * Delegate class responsible for handling context menu logic in the Television module.
  * It manages the available actions for different types of media library items
  * and coordinates the execution of these actions through registered listeners.
@@ -102,10 +110,11 @@ class ContextMenuDelegate @Inject constructor() {
      * @param activity The current [Activity] context.
      * @param entry The [MediaListEntry] containing the item.
      * @param item The [MediaLibraryItem] to get flags for.
+     * @param context The state of the list containing the item.
      * @param onShowSnackbar Callback to show a snackbar message (e.g., for missing media).
      * @return A list of [CtxMenuItem] representing the available actions, or null if no actions are available.
      */
-    fun getFlags(activity: Activity, entry: MediaListEntry, item: MediaLibraryItem, onShowSnackbar: (String) -> Unit): List<CtxMenuItem>? {
+    fun getFlags(activity: Activity, entry: MediaListEntry, item: MediaLibraryItem, context: CtxMenuContext, onShowSnackbar: (String) -> Unit): List<CtxMenuItem>? {
         val flags: FlagSet<ContextOption> = if (entry == MediaListEntry.HISTORY) {
             createCtxHistoryFlags()
         } else when (item.itemType) {
@@ -115,8 +124,8 @@ class ContextMenuDelegate @Inject constructor() {
                     FlagSet(ContextOption::class.java).apply {
                         if (media.hasFlag(BrowserItemCtxFlags.isFolderEmpty)) add(CTX_PLAY)
                         val isFileBrowser = (entry.providerClass != NetworkProvider::class.java) && (media.uri.scheme == "file")
-                        if (!entry.isRoot && isFileBrowser) add(CTX_BAN_FOLDER)
-                        if (isFileBrowser && !entry.isRoot && !MedialibraryUtils.isScanned(media.uri.toString())) {
+                        if (!context.isRoot && isFileBrowser) add(CTX_BAN_FOLDER)
+                        if (isFileBrowser && !context.isRoot && !MedialibraryUtils.isScanned(media.uri.toString())) {
                             add(CTX_ADD_SCANNED)
                         }
                         if (isFileBrowser) {
@@ -130,8 +139,8 @@ class ContextMenuDelegate @Inject constructor() {
                         if (media.isFavorite) add(CTX_FAV_REMOVE) else add(CTX_FAV_ADD)
                         if (media.seen > 0) add(CTX_MARK_AS_UNPLAYED) else add(CTX_MARK_AS_PLAYED)
                         if (media.time != 0L) add(CTX_PLAY_FROM_START)
-                        if (entry == MediaListEntry.VIDEO_GROUPS || entry.isGroup) {
-                            if (entry.isGroup) add(CTX_REMOVE_GROUP) else addAll(CTX_ADD_GROUP, CTX_GROUP_SIMILAR)
+                        if (entry == MediaListEntry.VIDEO_GROUPS || context.isGroup) {
+                            if (context.isGroup) add(CTX_REMOVE_GROUP) else addAll(CTX_ADD_GROUP, CTX_GROUP_SIMILAR)
                         }
                         //go to folder
                         if (media.uri.retrieveParent() != null) add(CTX_GO_TO_FOLDER)

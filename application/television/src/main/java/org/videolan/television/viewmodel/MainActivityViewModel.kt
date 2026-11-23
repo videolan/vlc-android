@@ -251,8 +251,8 @@ class MainActivityViewModel @Inject constructor(
     /**
      * Gets context menu flags for an item by delegating to [contextMenuDelegate].
      */
-    fun getFlags(activity: Activity, entry: MediaListEntry, item: MediaLibraryItem): List<CtxMenuItem>? {
-        return contextMenuDelegate.getFlags(activity, entry, item) { message ->
+    fun getFlags(activity: Activity, entry: MediaListEntry, item: MediaLibraryItem, context: CtxMenuContext): List<CtxMenuItem>? {
+        return contextMenuDelegate.getFlags(activity, entry, item, context) { message ->
             showSnackbar(SnackbarContent(message))
         }
     }

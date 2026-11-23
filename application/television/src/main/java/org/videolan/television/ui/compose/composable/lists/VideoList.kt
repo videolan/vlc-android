@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +73,7 @@ import org.videolan.television.R
 import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.compose.VideoDestination
 import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
+import org.videolan.television.ui.compose.composable.components.LocalCtxMenuContext
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.MediaGridPlaceholder
 import org.videolan.television.ui.compose.composable.components.MediaListPlaceholder
@@ -87,6 +89,7 @@ import org.videolan.television.ui.compose.composable.items.VideoItemList
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.ui.openVideoGroupFolder
 import org.videolan.television.util.showParent
+import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
 import org.videolan.tools.KEY_CASTING_AUDIO_ONLY
@@ -148,6 +151,13 @@ fun VideoListScreen(subDestination: VideoDestination, onFocusExit: () -> Unit, o
 
 @Composable
 fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: VideoGroup? = null, onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
+    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isGroup = group != null)) {
+        VideoListContent(modifier, folder, group, onFocusExit, onFocusEnter, mainActivityViewModel)
+    }
+}
+
+@Composable
+private fun VideoListContent(modifier: Modifier, folder: Folder?, group: VideoGroup?, onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityViewModel: MainActivityViewModel?) {
     val activity = LocalActivity.current
     val settings = Settings.getInstance(activity!!)
     val listState = rememberLazyListState()
@@ -183,13 +193,6 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
             VideoGroupingType.FOLDER.settingsKey -> MediaListEntry.VIDEO_FOLDER
             else -> MediaListEntry.VIDEO
         }
-
-        entry.sorts  = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
-            viewModel.provider.canSortBy(it)
-        }
-        entry.currentSort = viewModel.provider.sort
-        entry.currentSortDesc = viewModel.provider.desc
-        entry.isGroup = group != null
 
         CtxClickListenerEffect(mainActivityViewModel, entry) { item, position, ctxMenuItem ->
             if (BuildConfig.DEBUG) Log.d("CtxClickListener", "Ctx clicked: ${ctxMenuItem.id} for $item in list $entry")
@@ -376,6 +379,11 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
                             MediaUtils.loadlastPlaylist(context, PLAYLIST_TYPE_VIDEO)
                         }
                         MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
+                            entry.sorts  = arrayListOf(Medialibrary.SORT_ALPHA, Medialibrary.SORT_FILENAME, Medialibrary.SORT_ARTIST, Medialibrary.SORT_ALBUM, Medialibrary.SORT_DURATION, Medialibrary.SORT_RELEASEDATE, Medialibrary.SORT_LASTMODIFICATIONDATE, Medialibrary.SORT_FILESIZE, Medialibrary.NbMedia, Medialibrary.SORT_INSERTIONDATE).filter {
+                                viewModel.provider.canSortBy(it)
+                            }
+                            entry.currentSort = viewModel.provider.sort
+                            entry.currentSortDesc = viewModel.provider.desc
                             mainActivityViewModel?.openDisplaySettings(second as MediaListEntry)
                         }
                         else -> Log.w("VLC/VideoList", "Side panel action not handled: $first")
