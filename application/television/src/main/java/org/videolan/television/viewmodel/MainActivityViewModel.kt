@@ -148,6 +148,15 @@ class MainActivityViewModel @Inject constructor(
     }
 
     /**
+     * Visibility of the audio player advanced options menu.
+     */
+    private val _showAudioOptions = MutableStateFlow(false)
+    val showAudioOptions = _showAudioOptions.asStateFlow()
+    fun setShowAudioOptions(show: Boolean) {
+        _showAudioOptions.value = show
+    }
+
+    /**
      * Exposes the medialibrary parsing progress.
      */
     val progress = medialibraryDelegate.progress

@@ -1058,7 +1058,12 @@ fun AudioPlayerControls(progressCoordinates: (Float) -> Unit, viewModel: Playlis
 
 @Composable
 fun AudioAdvancedOptions(viewModel: PlaylistModel = viewModel(), mainViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel(), onShowAudioControls: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
+    // Hoisted in the viewmodel so that the activity can open it from a key event
+    var previewExpanded by remember { mutableStateOf(false) }
+    val expanded = mainViewModel?.showAudioOptions?.collectAsState()?.value ?: previewExpanded
+    val setExpanded: (Boolean) -> Unit = { show ->
+        if (mainViewModel != null) mainViewModel.setShowAudioOptions(show) else previewExpanded = show
+    }
     val activity = LocalActivity.current
     val context = LocalContext.current
     val settings = Settings.getInstance(context)
@@ -1069,50 +1074,50 @@ fun AudioAdvancedOptions(viewModel: PlaylistModel = viewModel(), mainViewModel: 
             tint = White,
             modifier = Modifier.padding(horizontal = 4.dp)
         ) {
-            expanded = true
+            setExpanded(true)
         }
 
         if (expanded)
             DropdownMenu(
                 expanded = true,
-                onDismissRequest = { expanded = false }
+                onDismissRequest = { setExpanded(false) }
             ) {
 
                 ItemOptionsLine(stringResource(R.string.edit_play_queue), R.drawable.ic_tv_browser_jumptoheader) {
                     mainViewModel?.toggleEditAudioQueue()
-                    expanded = false
+                    setExpanded(false)
                 }
                 ItemOptionsLine(stringResource(R.string.sleep_title), R.drawable.ic_sleep) {
                     SleepTimerDialog.newInstance().show((activity as FragmentActivity).supportFragmentManager, "sleep")
-                    expanded = false
+                    setExpanded(false)
                 }
                 ItemOptionsLine(stringResource(R.string.playback_speed), R.drawable.ic_speed) {
                     PlaybackSpeedDialog.newInstance().show((activity as FragmentActivity).supportFragmentManager, "playback_speed")
-                    expanded = false
+                    setExpanded(false)
                 }
                 ItemOptionsLine(stringResource(R.string.jump_to_time), R.drawable.ic_jumpto) {
                     JumpToTimeDialog.newInstance().show((activity as FragmentActivity).supportFragmentManager, "time")
-                    expanded = false
+                    setExpanded(false)
                 }
                 ItemOptionsLine(stringResource(R.string.equalizer), R.drawable.ic_equalizer) {
                     EqualizerFragmentDialog.newInstance().show((activity as FragmentActivity).supportFragmentManager, "equalizer")
-                    expanded = false
+                    setExpanded(false)
                 }
                 ItemOptionsLine(stringResource(R.string.bookmarks), R.drawable.ic_bookmark) {
                     viewModel.showBookmarks.value = true
-                    expanded = false
+                    setExpanded(false)
                 }
                 ItemOptionsLine(stringResource(R.string.playlist_save), R.drawable.ic_addtoplaylist) {
                     viewModel.service?.let {
                         (activity as FragmentActivity).addToPlaylist(it.media)
                     }
-                    expanded = false
+                    setExpanded(false)
                 }
                 val chaptersCount = viewModel.service?.getChapters(-1)?.size ?: 0
                 if (chaptersCount > 1)
                     ItemOptionsLine(stringResource(R.string.go_to_chapter), R.drawable.ic_chapter) {
                         SelectChapterDialog.newInstance().show((activity as FragmentActivity).supportFragmentManager, "select_chapter")
-                        expanded = false
+                        setExpanded(false)
                     }
                 if (viewModel.service?.playlistManager?.player?.canDoPassthrough() == true && settings.getString(KEY_AOUT, "0") != "2") {
                     val enabled = VLCOptions.isAudioDigitalOutputEnabled(settings)
@@ -1129,12 +1134,12 @@ fun AudioAdvancedOptions(viewModel: PlaylistModel = viewModel(), mainViewModel: 
                         } else
                             toast.setText(R.string.audio_digital_failed)
                         toast.show()
-                        expanded = false
+                        setExpanded(false)
                     }
                 }
                 ItemOptionsLine(stringResource(R.string.controls_setting), R.drawable.ic_audio_controls) {
                     onShowAudioControls()
-                    expanded = false
+                    setExpanded(false)
                 }
             }
     }

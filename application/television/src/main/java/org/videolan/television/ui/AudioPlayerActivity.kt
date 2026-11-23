@@ -30,11 +30,10 @@ import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.View
 import android.widget.SeekBar
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
@@ -58,20 +57,18 @@ import org.videolan.resources.util.parcelableList
 import org.videolan.television.R
 import org.videolan.television.ui.compose.composable.screens.TVAudioPlayer
 import org.videolan.television.ui.compose.theme.VlcTVTheme
+import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.tools.Settings
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.gui.dialogs.CONFIRM_BOOKMARK_RENAME_DIALOG_RESULT
 import org.videolan.vlc.gui.dialogs.EqualizerFragmentDialog
 import org.videolan.vlc.gui.dialogs.RENAME_DIALOG_MEDIA
 import org.videolan.vlc.gui.dialogs.RENAME_DIALOG_NEW_NAME
-import org.videolan.vlc.gui.helpers.BookmarkListDelegate
 import org.videolan.vlc.gui.helpers.KeycodeListener
 import org.videolan.vlc.gui.helpers.MediaComparators
 import org.videolan.vlc.gui.helpers.PlayerKeyListenerDelegate
-import org.videolan.vlc.gui.helpers.PlayerOptionsDelegate
 import org.videolan.vlc.gui.helpers.PlayerOptionsDelegateCallback
 import org.videolan.vlc.gui.helpers.UiTools
-import org.videolan.vlc.gui.helpers.UiTools.showPinIfNeeded
 import org.videolan.vlc.gui.video.VideoPlayerActivity
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.media.PlaylistManager
@@ -94,9 +91,8 @@ class AudioPlayerActivity : DefaultTvActivity(),KeycodeListener, PlaybackService
     private var settings: SharedPreferences? = null
     private lateinit var pauseToPlay: AnimatedVectorDrawableCompat
     private lateinit var playToPause: AnimatedVectorDrawableCompat
-    private var optionsDelegate: PlayerOptionsDelegate? = null
     lateinit var bookmarkModel: BookmarkModel
-    private lateinit var bookmarkListDelegate: BookmarkListDelegate
+    private val mainActivityViewModel: MainActivityViewModel by viewModels()
     private val playerKeyListenerDelegate: PlayerKeyListenerDelegate by lazy(LazyThreadSafetyMode.NONE) { PlayerKeyListenerDelegate(this@AudioPlayerActivity) }
     var playbackStarted = false
     private var service: PlaybackService? = null
@@ -166,19 +162,6 @@ class AudioPlayerActivity : DefaultTvActivity(),KeycodeListener, PlaybackService
 //            true
 //        }
         bookmarkModel = BookmarkModel.get(this)
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (optionsDelegate?.isShowing() == true) {
-                    optionsDelegate?.hide()
-                    return
-                }
-                if (::bookmarkListDelegate.isInitialized && bookmarkListDelegate.visible) {
-                    bookmarkListDelegate.hide()
-                    return
-                }
-                finish()
-            }
-        })
         supportFragmentManager.setFragmentResultListener(CONFIRM_BOOKMARK_RENAME_DIALOG_RESULT, this) { requestKey, bundle ->
             val media = bundle.parcelable<MediaLibraryItem>(RENAME_DIALOG_MEDIA) ?: return@setFragmentResultListener
             val name = bundle.getString(RENAME_DIALOG_NEW_NAME) ?: return@setFragmentResultListener
@@ -198,7 +181,6 @@ class AudioPlayerActivity : DefaultTvActivity(),KeycodeListener, PlaybackService
 
     override fun onDestroy() {
         super.onDestroy()
-        optionsDelegate = null
         service?.removeCallback(this)
     }
 
@@ -299,7 +281,7 @@ class AudioPlayerActivity : DefaultTvActivity(),KeycodeListener, PlaybackService
     override fun isReadyForDirectional() = true
 
     override fun showAdvancedOptions() {
-        showAdvancedOptions(null)
+        mainActivityViewModel.setShowAudioOptions(true)
     }
 
     override fun previous() {
@@ -362,38 +344,8 @@ class AudioPlayerActivity : DefaultTvActivity(),KeycodeListener, PlaybackService
         return true
     }
 
-    private fun showAdvancedOptions(@Suppress("UNUSED_PARAMETER") v: View?) {
-        if (optionsDelegate == null) {
-            val service = model.service ?: return
-            optionsDelegate = PlayerOptionsDelegate(this, service, false)
-            optionsDelegate?.setBookmarkClickedListener {
-                lifecycleScope.launch { if (!showPinIfNeeded()) showBookmarks() }
-            }
-        }
-        optionsDelegate?.show()
-    }
-
-    /**
-     * Show the bookmarks and initialize the delegate if needed
-     */
     private fun showBookmarks() {
-        model.service?.let {
-            if (!this::bookmarkListDelegate.isInitialized) {
-                bookmarkListDelegate = BookmarkListDelegate(this, it, bookmarkModel, false)
-                bookmarkListDelegate.visibilityListener = {
-                    if (bookmarkListDelegate.visible) bookmarkListDelegate.rootView.requestFocus()
-//                    binding.playlist.descendantFocusability = if (bookmarkListDelegate.visible) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_AFTER_DESCENDANTS
-//                    binding.playlist.isFocusable = !bookmarkListDelegate.visible
-//                    binding.sleepQuickAction.isFocusable = !bookmarkListDelegate.visible
-//                    binding.playbackSpeedQuickAction.isFocusable = !bookmarkListDelegate.visible
-                }
-                bookmarkListDelegate.seekListener = { forward, long ->
-                    model.jump(forward, long, this)
-                }
-//                bookmarkListDelegate.markerContainer = binding.bookmarkMarkerContainer
-            }
-            bookmarkListDelegate.show()
-        }
+        model.showBookmarks.value = true
     }
 
     private fun setShuffleMode(shuffle: Boolean) {
