@@ -26,10 +26,9 @@ package org.videolan.television.viewmodel
 
 import android.app.Application
 import android.content.Intent
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -37,6 +36,7 @@ import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.resources.ACTION_DISCOVER_DEVICE
 import org.videolan.resources.EXTRA_PATH
 import org.videolan.resources.util.launchForeground
+import org.videolan.tools.AppScope
 import org.videolan.vlc.MediaParsingService
 import org.videolan.vlc.ScanProgress
 import javax.inject.Inject
@@ -54,52 +54,28 @@ class MedialibraryDelegate @Inject constructor(private val application: Applicat
     private val _newStorageDetected = MutableStateFlow<String?>(null)
     val newStorageDetected = _newStorageDetected.asStateFlow()
 
-    val progress = MutableLiveData<ScanProgress?>(null)
+    private val _progress = MutableLiveData<ScanProgress?>(null)
+    val progress: LiveData<ScanProgress?> = _progress
 
-    private var progressJob: Job? = null
-    private var workingJob: Job? = null
-    private var storageJob: Job? = null
-
-    /**
-     * Initializes the background jobs for tracking progress and storage changes.
-     * This should typically be called from the ViewModel's init block.
-     *
-     * @param scope The [CoroutineScope] in which to launch the background jobs.
-     */
-    fun setup(scope: CoroutineScope) {
-        progressJob = scope.launch {
+    // App wide state: collected once, for the application lifetime, as this class is a singleton
+    init {
+        AppScope.launch {
             MediaParsingService.progress.asFlow().collect {
-                if (Medialibrary.getState().value == false) {
-                    progress.value = null
-                    return@collect
-                }
-                progress.value = it
+                _progress.value = if (Medialibrary.getState().value == false) null else it
             }
         }
-
-        workingJob = scope.launch {
+        AppScope.launch {
             Medialibrary.getState().asFlow().collect {
-                if (!it) progress.value = null
+                if (!it) _progress.value = null
             }
         }
-
-        storageJob = scope.launch {
+        AppScope.launch {
             MediaParsingService.newStorages.asFlow().collect { devices ->
                 if (devices.isNullOrEmpty()) return@collect
                 _newStorageDetected.value = devices.first()
                 MediaParsingService.newStorages.value = null
             }
         }
-    }
-
-    /**
-     * Cancels all active background jobs.
-     * Should be called when the associated lifecycle (e.g., ViewModel) is cleared.
-     */
-    fun onCleared() {
-        progressJob?.cancel()
-        workingJob?.cancel()
-        storageJob?.cancel()
     }
 
     /**

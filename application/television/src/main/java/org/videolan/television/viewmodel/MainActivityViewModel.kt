@@ -169,15 +169,6 @@ class MainActivityViewModel @Inject constructor(
      */
     val progress = medialibraryDelegate.progress
 
-    init {
-        medialibraryDelegate.setup(viewModelScope)
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        medialibraryDelegate.onCleared()
-    }
-
     /**
      * Retrieves the stored tab layout information for a specific key.
      */
