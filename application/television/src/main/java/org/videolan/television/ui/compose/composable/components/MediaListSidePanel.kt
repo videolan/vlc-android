@@ -271,26 +271,16 @@ fun MediaListSidePanel(modifier: Modifier = Modifier, content: MediaListSidePane
                     currentIndex++
                 }
 
-                if (content.isFavorite == true) {
+                content.isFavorite?.let { isFavorite ->
+                    // A single button for both states, so that it keeps the focus when toggled
                     val isLast = currentIndex == itemCount - 1
                     LabeledIconButton(
-                        stringResource(R.string.favorites_remove), 
+                        stringResource(if (isFavorite) R.string.favorites_remove else R.string.favorites_add),
                         modifier = Modifier.focusProperties { if (isLast) down = FocusRequester.Cancel },
-                        painterResource = painterResource(R.drawable.ic_fav_remove),
+                        painterResource = painterResource(if (isFavorite) R.drawable.ic_fav_remove else R.drawable.ic_fav_add),
                         horizontalTooltip = true
                     ) {
-                        listener(MediaListSidePanelListenerKey.CHANGE_FAVORITE, false)
-                    }
-                    currentIndex++
-                } else if (content.isFavorite == false) {
-                    val isLast = currentIndex == itemCount - 1
-                    LabeledIconButton(
-                        stringResource(R.string.favorites_add), 
-                        modifier = Modifier.focusProperties { if (isLast) down = FocusRequester.Cancel },
-                        painterResource = painterResource(R.drawable.ic_fav_add),
-                        horizontalTooltip = true
-                    ) {
-                        listener(MediaListSidePanelListenerKey.CHANGE_FAVORITE, true)
+                        listener(MediaListSidePanelListenerKey.CHANGE_FAVORITE, !isFavorite)
                     }
                     currentIndex++
                 }

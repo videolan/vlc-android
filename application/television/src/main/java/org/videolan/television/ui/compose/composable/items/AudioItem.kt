@@ -102,7 +102,6 @@ import org.videolan.medialibrary.stubs.StubGenre
 import org.videolan.resources.CATEGORY_SONGS
 import org.videolan.resources.HEADER_ADD_STREAM
 import org.videolan.television.R
-import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.ItemOptions
 import org.videolan.television.ui.compose.composable.components.MiniVisualizer
 import org.videolan.television.ui.compose.theme.BlackTransparent50
@@ -133,6 +132,7 @@ fun AudioItem(
     isLast: Boolean = false,
     spannableDescription: Boolean = false,
     browserRoot: Boolean = false,
+    description: String? = null,
     containerColor: Color? = null,
     onClick: () -> Unit
 ) {
@@ -144,6 +144,7 @@ fun AudioItem(
             modifier = modifier,
             spannableDescription = spannableDescription,
             browserRoot = browserRoot,
+            description = description,
             containerColor = containerColor,
             onClick = onClick
         )
@@ -156,6 +157,7 @@ fun AudioItem(
             isFirst = isFirst,
             isLast = isLast,
             spannableDescription = spannableDescription,
+            description = description,
             containerColor = containerColor,
             onClick = onClick
         )
@@ -552,15 +554,13 @@ fun AudioItemList(
                                     val isCurrent = currentMedia?.equals(item) == true
                                     if (isCurrent) {
                                         val playlistModel: PlaylistModel = viewModel()
-                                        InvalidationComposable(currentMedia?.tag) {
-                                            Box(
-                                                Modifier
-                                                    .fillMaxSize()
-                                                    .background(BlackTransparent50, RoundedCornerShape(4.dp)),
-                                                contentAlignment = Alignment.BottomCenter
-                                            ) {
-                                                MiniVisualizer(MaterialTheme.colorScheme.onSurface, playlistModel)
-                                            }
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .background(BlackTransparent50, RoundedCornerShape(4.dp)),
+                                            contentAlignment = Alignment.BottomCenter
+                                        ) {
+                                            MiniVisualizer(MaterialTheme.colorScheme.onSurface, playlistModel)
                                         }
                                     }
                                 }

@@ -528,24 +528,22 @@ internal fun BrowserListContent(
                     }
                 }
             }
-            InvalidationComposable(isFavorite) {
-                val showTabs by mainActivityViewModel?.showTabs?.collectAsState() ?: remember { mutableStateOf(false) }
-                MediaListSidePanel(
-                    content = MediaListSidePanelContent(
-                        show = !showTabs,
-                        showScrollToTop = true,
-                        showResumePlayback = false,
-                        isFavorite = isFavorite,
-                        listState = if (currentInCard) gridState else listState,
-                        entry = entry
-                    ),
-                    onFocusExit = { gridFocusRequester.requestFocus() }
-                ) { first, second ->
-                    if (first == MediaListSidePanelListenerKey.DISPLAY_MODE) {
-                        currentInCard = second as Boolean
-                    }
-                    onSidePanelAction(first, second)
+            val showTabs by mainActivityViewModel?.showTabs?.collectAsState() ?: remember { mutableStateOf(false) }
+            MediaListSidePanel(
+                content = MediaListSidePanelContent(
+                    show = !showTabs,
+                    showScrollToTop = true,
+                    showResumePlayback = false,
+                    isFavorite = isFavorite,
+                    listState = if (currentInCard) gridState else listState,
+                    entry = entry
+                ),
+                onFocusExit = { gridFocusRequester.requestFocus() }
+            ) { first, second ->
+                if (first == MediaListSidePanelListenerKey.DISPLAY_MODE) {
+                    currentInCard = second as Boolean
                 }
+                onSidePanelAction(first, second)
             }
         }
     }

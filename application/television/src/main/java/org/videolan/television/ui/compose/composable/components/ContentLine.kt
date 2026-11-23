@@ -67,8 +67,12 @@ import org.videolan.vlc.R
 import org.videolan.vlc.gui.view.EmptyLoadingState
 import org.videolan.vlc.util.MediaListEntry
 
+/**
+ * @param descriptionUpdate Last description update of an item: (position, description). The items descriptions
+ * are updated in place by the providers, so this is used to refresh the updated item.
+ */
 @Composable
-fun ContentLine(items: List<MediaLibraryItem>?, entry: MediaListEntry, historyLoading: Boolean?, text: Int, browserRoot: Boolean = false, onItemClick: (Int) -> Unit, titleFocusable: Boolean = true, spannableDescription: Boolean = false, onClick: () -> Unit = {}) {
+fun ContentLine(items: List<MediaLibraryItem>?, entry: MediaListEntry, historyLoading: Boolean?, text: Int, browserRoot: Boolean = false, onItemClick: (Int) -> Unit, titleFocusable: Boolean = true, spannableDescription: Boolean = false, descriptionUpdate: Pair<Int, String>? = null, onClick: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
     val isWorking by Medialibrary.getState().observeAsState(false)
     Row(
@@ -139,6 +143,7 @@ fun ContentLine(items: List<MediaLibraryItem>?, entry: MediaListEntry, historyLo
                     isLast = index == (items.size - 1),
                     spannableDescription = spannableDescription,
                     browserRoot = browserRoot,
+                    description = descriptionUpdate?.takeIf { it.first == index }?.second,
                     onClick = { onItemClick(index) }
                 )
             }

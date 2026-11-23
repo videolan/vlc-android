@@ -61,7 +61,6 @@ import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.ContentLine
 import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.LocalCtxMenuContext
-import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.utils.TvContentLineBringIntoViewSpec
 import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
@@ -166,48 +165,44 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
 
             val favoritesModelDescriptionUpdates = favoritesModel.provider.descriptionUpdate.observeAsState()
             if (!favorites.isNullOrEmpty())
-                InvalidationComposable(favoritesModelDescriptionUpdates.value) {
-                    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
-                        ContentLine(
-                            favorites,
-                            MediaListEntry.BROWSER,
-                            false,
-                            R.string.favorites,
-                            titleFocusable = false,
-                            spannableDescription = true,
-                            onItemClick = { onClick(favorites!![it], it) })
-                    }
+                CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
+                    ContentLine(
+                        favorites,
+                        MediaListEntry.BROWSER,
+                        false,
+                        R.string.favorites,
+                        titleFocusable = false,
+                        spannableDescription = true,
+                        descriptionUpdate = favoritesModelDescriptionUpdates.value,
+                        onItemClick = { onClick(favorites!![it], it) })
                 }
 
             val storagesModelDescriptionUpdates = browserModel.provider.descriptionUpdate.observeAsState()
 
             if (!storages.isNullOrEmpty())
-                InvalidationComposable(storagesModelDescriptionUpdates.value) {
-                    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
-                        ContentLine(
-                            storages,
-                            MediaListEntry.BROWSER,
-                            false,
-                            R.string.browser_storages,
-                            titleFocusable = false,
-                            spannableDescription = true,
-                            onItemClick = { onClick(storages!![it], it) })
-                    }
+                CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
+                    ContentLine(
+                        storages,
+                        MediaListEntry.BROWSER,
+                        false,
+                        R.string.browser_storages,
+                        titleFocusable = false,
+                        spannableDescription = true,
+                        descriptionUpdate = storagesModelDescriptionUpdates.value,
+                        onItemClick = { onClick(storages!![it], it) })
                 }
-            InvalidationComposable(networks.value) {
-                if (!networks.value.isEmpty())
-                    CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
-                        ContentLine(
-                            networks.value,
-                            MediaListEntry.BROWSER,
-                            false,
-                            R.string.network_browsing,
-                            titleFocusable = false,
-                            browserRoot = true,
-                            spannableDescription = true,
-                            onItemClick = { index -> onClick(networks.value[index], index) })
-                    }
-            }
+            if (!networks.value.isEmpty())
+                CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
+                    ContentLine(
+                        networks.value,
+                        MediaListEntry.BROWSER,
+                        false,
+                        R.string.network_browsing,
+                        titleFocusable = false,
+                        browserRoot = true,
+                        spannableDescription = true,
+                        onItemClick = { index -> onClick(networks.value[index], index) })
+                }
         }
     }
 }

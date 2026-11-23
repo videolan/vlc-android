@@ -732,8 +732,10 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
                     .padding(8.dp)
                     .size(48.dp), contentAlignment = Alignment.Center
             ) {
-                InvalidationComposable(currentMedia.value?.tag) {
-                    if (viewModel.currentMediaPosition != index)
+                // Reading currentMedia recomposes this when the current media changes
+                val isCurrent = currentMedia.value != null && viewModel.currentMediaPosition == index
+                run {
+                    if (!isCurrent)
                         if (mapBitmap.value?.second != null) {
 
                             Image(
