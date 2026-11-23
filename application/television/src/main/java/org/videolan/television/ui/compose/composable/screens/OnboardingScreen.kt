@@ -38,7 +38,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
@@ -57,9 +56,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,6 +73,7 @@ import org.videolan.television.ui.compose.theme.White
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.ui.compose.theme.Orange500
 import org.videolan.television.ui.compose.utils.VlcPreview
+import org.videolan.tools.isCallable
 import org.videolan.vlc.R as vlcR
 
 enum class PermissionLevel {
@@ -146,28 +143,27 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     onResetDenial = { hasDeniedPermission = false },
                     onNext = { scope.launch { pagerState.animateScrollToPage(2) } },
                     onRequestPermission = {
+                        val mediaPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            arrayOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_VIDEO)
+                        } else {
+                            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                        }
                         when (selectedLevel) {
                             PermissionLevel.NONE -> {
                                 hasDeniedPermission = true
                             }
                             PermissionLevel.MEDIA -> {
                                 waitingForPermission = true
-                                val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    arrayOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_VIDEO)
-                                } else {
-                                    arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-                                }
-                                launcher.launch(permissions)
+                                launcher.launch(mediaPermissions)
                             }
                             PermissionLevel.ALL -> {
                                 waitingForPermission = true
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                    val uri = Uri.fromParts(SCHEME_PACKAGE, context.packageName, null)
-                                    val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, uri)
-                                    context.startActivity(intent)
-                                } else {
-                                    launcher.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
-                                }
+                                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                                    Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts(SCHEME_PACKAGE, context.packageName, null))
+                                else null
+                                // Many TV devices don't provide the all files access settings screen
+                                if (intent?.isCallable(context) == true) context.startActivity(intent)
+                                else launcher.launch(mediaPermissions)
                             }
                         }
                     }
@@ -332,13 +328,6 @@ private fun PermissionOption(
                 isFocused = it.isFocused
                 if (it.isFocused) onFocused()
             }
-            .onKeyEvent {
-                if (it.key == Key.DirectionCenter || it.key == Key.Enter) {
-                    onClick()
-                    true
-                } else false
-            }
-            .focusable()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
