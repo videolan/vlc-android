@@ -209,7 +209,8 @@ fun AudioCategoryScreen(
 
     // Tracks synchronization for Playlists (to support stable IDs and animations)
     tracksPaged.value?.let { pagedList ->
-        val snapshot = pagedList.snapshot()
+        // The PagedList uses placeholders: unloaded items are null at runtime even if typed as non-null
+        val snapshot = pagedList.snapshot().filterNotNull()
         if (trackList.isEmpty() && snapshot.isNotEmpty()) {
             snapshot.forEach { if (it.tag == null) it.tag = UUID.randomUUID().toString() }
             trackList.addAll(snapshot)
@@ -217,7 +218,7 @@ fun AudioCategoryScreen(
     }
 
     LaunchedEffect(tracksPaged.value) {
-        val snapshot = tracksPaged.value?.snapshot() ?: emptyList()
+        val snapshot = tracksPaged.value?.snapshot()?.filterNotNull() ?: emptyList()
         if (snapshot.isEmpty()) {
             trackList.clear()
             return@LaunchedEffect
