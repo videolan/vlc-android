@@ -439,7 +439,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                         MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
                             mainActivityViewModel?.openDisplaySettings(second as MediaListEntry)
                         }
-                        else -> throw IllegalStateException("Invalid event")
+                        else -> Log.w("VLC/AudioList", "Side panel action not handled: $first")
                     }
                 }
             }

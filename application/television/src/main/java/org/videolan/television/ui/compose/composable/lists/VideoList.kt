@@ -256,9 +256,7 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
                 CTX_GO_TO_FOLDER -> {
                     if (item is MediaWrapper) (activity as FragmentActivity).showParent(item)
                 }
-                else -> {
-                    throw IllegalStateException("Ctx action not implemented: ${ctxMenuItem.id}")
-                }
+                else -> Log.w("VLC/VideoList", "Ctx action not implemented: ${ctxMenuItem.id}")
             }
         }
 
@@ -379,7 +377,7 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
                         MediaListSidePanelListenerKey.DISPLAY_SETTINGS -> {
                             mainActivityViewModel?.openDisplaySettings(second as MediaListEntry)
                         }
-                        else -> throw IllegalStateException("Invalid event")
+                        else -> Log.w("VLC/VideoList", "Side panel action not handled: $first")
                     }
                 }
             }

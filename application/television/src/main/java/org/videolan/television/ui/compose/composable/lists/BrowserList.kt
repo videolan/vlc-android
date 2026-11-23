@@ -314,9 +314,7 @@ fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivi
                             invalidate()
                         }
 
-                        MediaListSidePanelListenerKey.RESUME_PLAYBACK -> {
-                            throw IllegalStateException("Cannot resume playback for file browser")
-                        }
+                        MediaListSidePanelListenerKey.RESUME_PLAYBACK -> Log.w("VLC/BrowserList", "Cannot resume playback for file browser")
 
                         MediaListSidePanelListenerKey.CHANGE_FAVORITE -> {
                             (root.value as? MediaWrapper)?.let {
