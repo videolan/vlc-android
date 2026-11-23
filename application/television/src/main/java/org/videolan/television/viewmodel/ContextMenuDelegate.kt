@@ -51,26 +51,37 @@ import org.videolan.vlc.util.FlagSet
 import org.videolan.vlc.util.MediaListEntry
 import org.videolan.vlc.util.isSchemeHttpOrHttps
 import javax.inject.Inject
-import javax.inject.Singleton
+
+typealias CtxClickListener = (MediaLibraryItem, Int, CtxMenuItem) -> Unit
 
 /**
  * Delegate class responsible for handling context menu logic in the Television module.
  * It manages the available actions for different types of media library items
  * and coordinates the execution of these actions through registered listeners.
  */
-@Singleton
 class ContextMenuDelegate @Inject constructor() {
 
-    private val ctxClickListeners = mutableMapOf<MediaListEntry, (MediaLibraryItem, Int, CtxMenuItem) -> Unit>()
+    /**
+     * Listeners per entry. The last registered one handles the clicks, so that a nested screen
+     * using the same entry overrides it until it's removed.
+     */
+    private val ctxClickListeners = mutableMapOf<MediaListEntry, MutableList<CtxClickListener>>()
 
     /**
-     * Registers a click listener for a specific [MediaListEntry].
+     * Registers a click listener for a specific [MediaListEntry]. It has to be removed with [removeCtxClickListener].
      *
      * @param mediaListEntry The media list entry to register the listener for.
      * @param listener The callback to be invoked when a context menu item is clicked.
      */
-    fun addCtxClickListener(mediaListEntry: MediaListEntry, listener: (MediaLibraryItem, Int, CtxMenuItem) -> Unit) {
-        ctxClickListeners[mediaListEntry] = listener
+    fun addCtxClickListener(mediaListEntry: MediaListEntry, listener: CtxClickListener) {
+        ctxClickListeners.getOrPut(mediaListEntry) { mutableListOf() }.add(listener)
+    }
+
+    /**
+     * Removes a listener registered with [addCtxClickListener].
+     */
+    fun removeCtxClickListener(mediaListEntry: MediaListEntry, listener: CtxClickListener) {
+        ctxClickListeners[mediaListEntry]?.remove(listener)
     }
 
     /**
@@ -82,7 +93,7 @@ class ContextMenuDelegate @Inject constructor() {
      * @param it The [CtxMenuItem] that was clicked.
      */
     fun onCtxClick(entry: MediaListEntry, item: MediaLibraryItem, position: Int, it: CtxMenuItem) {
-        ctxClickListeners[entry]?.invoke(item, position, it)
+        ctxClickListeners[entry]?.lastOrNull()?.invoke(item, position, it)
     }
 
     /**

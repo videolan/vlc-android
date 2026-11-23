@@ -39,6 +39,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -50,12 +53,27 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.television.ui.compose.theme.White
 import org.videolan.television.ui.compose.utils.VlcPreview
+import org.videolan.television.viewmodel.CtxClickListener
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.dialogs.CtxMenuItem
 import org.videolan.vlc.gui.dialogs.Simple
 import org.videolan.vlc.util.ContextOption
 import org.videolan.vlc.util.MediaListEntry
+
+/**
+ * Handles the context menu clicks of the [entry] lists while in the composition.
+ * The listener is removed when leaving the composition, so that it never outlives the screen.
+ */
+@Composable
+fun CtxClickListenerEffect(mainActivityViewModel: MainActivityViewModel?, entry: MediaListEntry, listener: CtxClickListener) {
+    val currentListener by rememberUpdatedState(listener)
+    DisposableEffect(mainActivityViewModel, entry) {
+        val registered: CtxClickListener = { item, position, ctxMenuItem -> currentListener(item, position, ctxMenuItem) }
+        mainActivityViewModel?.addCtxClickListener(entry, registered)
+        onDispose { mainActivityViewModel?.removeCtxClickListener(entry, registered) }
+    }
+}
 
 @Composable
 fun ItemOptions(item: MediaLibraryItem, position: Int, entry: MediaListEntry, onDismiss: () -> Unit, mainActivityViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {

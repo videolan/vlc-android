@@ -122,9 +122,17 @@ class MainActivityViewModel @Inject constructor(
 
     /**
      * Registers a context menu click listener by delegating to [contextMenuDelegate].
+     * From a composable, use [org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect] instead.
      */
-    fun addCtxClickListener(mediaListEntry: MediaListEntry, listener: (MediaLibraryItem, Int, CtxMenuItem) -> Unit) {
+    fun addCtxClickListener(mediaListEntry: MediaListEntry, listener: CtxClickListener) {
         contextMenuDelegate.addCtxClickListener(mediaListEntry, listener)
+    }
+
+    /**
+     * Removes a context menu click listener registered with [addCtxClickListener].
+     */
+    fun removeCtxClickListener(mediaListEntry: MediaListEntry, listener: CtxClickListener) {
+        contextMenuDelegate.removeCtxClickListener(mediaListEntry, listener)
     }
 
     /**

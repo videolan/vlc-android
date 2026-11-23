@@ -71,6 +71,7 @@ import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.StreamActivity
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.ContentLine
+import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.VLCButton
 import org.videolan.television.ui.compose.theme.VlcTVTheme
@@ -121,7 +122,7 @@ fun MoreScreen(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, viewModel: Mor
         mainViewmodel?.showSnackbar(SnackbarContent(it))
     }
 
-    mainViewmodel?.addCtxClickListener(MediaListEntry.HISTORY) { item, _, ctxMenuItem ->
+    CtxClickListenerEffect(mainViewmodel, MediaListEntry.HISTORY) { item, _, ctxMenuItem ->
         when (ctxMenuItem.id) {
             CTX_PLAY -> MediaUtils.openMedia(activity, (item as MediaWrapper))
             CTX_APPEND -> MediaUtils.appendMedia(activity!!, item.tracks, showSnackbar)
@@ -132,14 +133,14 @@ fun MoreScreen(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, viewModel: Mor
             else -> {}
         }
     }
-    mainViewmodel?.addCtxClickListener(MediaListEntry.STREAMS) { item, _, ctxMenuItem ->
+    CtxClickListenerEffect(mainViewmodel, MediaListEntry.STREAMS) { item, _, ctxMenuItem ->
         when (ctxMenuItem.id) {
             CTX_APPEND -> MediaUtils.appendMedia(activity!!, item.tracks, showSnackbar)
             CTX_ADD_TO_PLAYLIST -> (activity as FragmentActivity).addToPlaylist(item.tracks, SavePlaylistDialog.KEY_NEW_TRACKS)
             CTX_RENAME -> RenameDialog.newInstance(item).show((activity as FragmentActivity).supportFragmentManager, RenameDialog::class.simpleName)
             CTX_COPY -> {
                 activity!!.copy(item.title, (item as MediaWrapper).location)
-                mainViewmodel.showSnackbar(SnackbarContent(activity.resources.getString(R.string.url_copied_to_clipboard)))
+                mainViewmodel?.showSnackbar(SnackbarContent(activity.resources.getString(R.string.url_copied_to_clipboard)))
             }
 
             CTX_DELETE -> {

@@ -83,6 +83,7 @@ import org.videolan.television.R
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.AudioItemPlaceholder
 import org.videolan.television.ui.compose.composable.components.BrowserItemCtxFlags
+import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.MediaGridPlaceholder
 import org.videolan.television.ui.compose.composable.components.MediaListPlaceholder
@@ -201,7 +202,7 @@ fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivi
         entry.currentSort = browserModel.provider.sort
         entry.currentSortDesc = browserModel.provider.desc
         entry.isRoot = (root.value as? MediaWrapper)?.uri.toString().isEmpty()
-        mainVM.addCtxClickListener(entry) { item, _, ctxMenuItem ->
+        CtxClickListenerEffect(mainVM, entry) { item, _, ctxMenuItem ->
             if (BuildConfig.DEBUG) Log.d("CtxClickListener", "Ctx clicked: ${ctxMenuItem.id} for $item in list $entry")
             val showSnackbar: (String) -> Unit = {
                 mainVM.showSnackbar(SnackbarContent(it))

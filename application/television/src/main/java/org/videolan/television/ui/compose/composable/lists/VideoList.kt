@@ -71,6 +71,7 @@ import org.videolan.resources.PLAYLIST_TYPE_VIDEO
 import org.videolan.television.R
 import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.compose.VideoDestination
+import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.MediaGridPlaceholder
 import org.videolan.television.ui.compose.composable.components.MediaListPlaceholder
@@ -190,7 +191,7 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
         entry.currentSortDesc = viewModel.provider.desc
         entry.isGroup = group != null
 
-        mainActivityViewModel?.addCtxClickListener(entry) { item, position, ctxMenuItem ->
+        CtxClickListenerEffect(mainActivityViewModel, entry) { item, position, ctxMenuItem ->
             if (BuildConfig.DEBUG) Log.d("CtxClickListener", "Ctx clicked: ${ctxMenuItem.id} for $item in list $entry")
             when (ctxMenuItem.id) {
                 CTX_PLAY, CTX_PLAY_ALL -> {
@@ -207,7 +208,7 @@ fun VideoList(modifier: Modifier = Modifier, folder: Folder? = null, group: Vide
                 CTX_APPEND -> viewModel.append(item)
                 CTX_PLAY_NEXT -> {
                     if (item is MediaWrapper) MediaUtils.insertNext(activity, item) {
-                        mainActivityViewModel.showSnackbar(SnackbarContent(it))
+                        mainActivityViewModel?.showSnackbar(SnackbarContent(it))
                     }
                 }
                 CTX_DOWNLOAD_SUBTITLES -> {

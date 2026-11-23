@@ -59,6 +59,7 @@ import org.videolan.television.R
 import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.composable.components.ContentLine
+import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.utils.TvContentLineBringIntoViewSpec
 import org.videolan.television.viewmodel.MainActivityViewModel
@@ -124,9 +125,9 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
         if (BuildConfig.DEBUG) Log.d("NetworkDebug", "Network found: ${it.title} ${(it as MediaWrapper).uri}")
     }
 
-    mainActivityViewModel?.addCtxClickListener(MediaListEntry.BROWSER) { item, position, ctxMenuItem ->
+    CtxClickListenerEffect(mainActivityViewModel, MediaListEntry.BROWSER) { item, position, ctxMenuItem ->
         val showSnackbar: (String) -> Unit = {
-            mainActivityViewModel.showSnackbar(SnackbarContent(it))
+            mainActivityViewModel?.showSnackbar(SnackbarContent(it))
         }
         when(ctxMenuItem.id) {
             CTX_PLAY -> MediaUtils.openMedia(activity, (item as MediaWrapper))

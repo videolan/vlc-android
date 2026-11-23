@@ -80,6 +80,7 @@ import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.TvUtil
 import org.videolan.television.ui.compose.AudioDestination
 import org.videolan.television.ui.compose.composable.components.AudioItemPlaceholder
+import org.videolan.television.ui.compose.composable.components.CtxClickListenerEffect
 import org.videolan.television.ui.compose.composable.components.InvalidationComposable
 import org.videolan.television.ui.compose.composable.components.MediaGridPlaceholder
 import org.videolan.television.ui.compose.composable.components.MediaListPlaceholder
@@ -230,9 +231,9 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                 }
             }
         }
-        mainActivityViewModel?.addCtxClickListener(entry) { item, position, ctxMenuItem ->
+        CtxClickListenerEffect(mainActivityViewModel, entry) { item, position, ctxMenuItem ->
             val showSnackbar: (String) -> Unit = {
-                mainActivityViewModel.showSnackbar(SnackbarContent(it))
+                mainActivityViewModel?.showSnackbar(SnackbarContent(it))
             }
             when (item) {
                 is Artist -> {
