@@ -25,9 +25,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ObsoleteCoroutinesApi
 import kotlinx.coroutines.channels.SendChannel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import org.videolan.tools.Settings
 import org.videolan.tools.conflatedActor
@@ -89,7 +89,7 @@ open class DisplaySettingsCallBackDelegate : IDisplaySettingsCallBackHandler
         }
         collectionJob = launch {
             DisplaySettingsEventManager.currentDisplaySettingsChange.collect { displaySettingsEvent ->
-                val currentEntry = displaySettingsEvent?.currentEntry
+                val currentEntry = displaySettingsEvent.currentEntry
                 if (currentEntry in watchedEntries) {
                     if (displaySettingsEvent is DisplaySettingsEvent.OnlyFavsChanged) {
                         getAllProviders().forEach {
@@ -163,8 +163,9 @@ sealed class DisplaySettingsEvent(val currentEntry: MediaListEntry, time: Long) 
 
 
 object DisplaySettingsEventManager {
-    private val _currentDisplaySettingsChange: MutableStateFlow<DisplaySettingsEvent?> = MutableStateFlow(null)
-    val currentDisplaySettingsChange: StateFlow<DisplaySettingsEvent?> = _currentDisplaySettingsChange.asStateFlow()
+    // Events, not state: no replay, so that a new collector doesn't apply a previous change
+    private val _currentDisplaySettingsChange = MutableSharedFlow<DisplaySettingsEvent>(extraBufferCapacity = 16)
+    val currentDisplaySettingsChange: SharedFlow<DisplaySettingsEvent> = _currentDisplaySettingsChange.asSharedFlow()
 
     suspend fun onOnlyFavsChanged(entry: MediaListEntry, onlyFavorites: Boolean) {
         _currentDisplaySettingsChange.emit(DisplaySettingsEvent.OnlyFavsChanged(entry, onlyFavorites))
