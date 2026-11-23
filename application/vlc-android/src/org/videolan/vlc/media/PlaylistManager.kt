@@ -281,14 +281,11 @@ class PlaylistManager(val service: PlaybackService) : PlaylistOrchestrator, Medi
 
     override fun onItemMoved(indexBefore: Int, indexAfter: Int, mrl: String) {
         if (BuildConfig.DEBUG) Log.i(TAG, "CustomMediaListItemMoved")
+        // indexAfter is the final position of the moved item (see MediaWrapperList.move)
         when (currentIndex) {
-            indexBefore -> {
-                currentIndex = indexAfter
-                if (indexAfter > indexBefore)
-                    --currentIndex
-            }
+            indexBefore -> currentIndex = indexAfter
             in indexAfter until indexBefore -> ++currentIndex
-            in (indexBefore + 1) until indexAfter -> --currentIndex
+            in (indexBefore + 1)..indexAfter -> --currentIndex
         }
 
         // If we are in random mode, we completely reset the stored previous track

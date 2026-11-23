@@ -238,7 +238,7 @@ object RemoteAccessWebSockets {
                 incomingMessage.id?.let { index ->
                     service?.let {
                         if (index < (it.playlistManager?.getMediaListSize() ?: 0) - 1)
-                            it.moveItem(index, index + 2)
+                            it.moveItem(index, index + 1)
                     }
                 }
             }
