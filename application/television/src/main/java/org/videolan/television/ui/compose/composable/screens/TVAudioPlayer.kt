@@ -691,9 +691,9 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
     val item = queue[index]
     val currentMedia = PlaylistManager.currentPlayedMedia.observeAsState()
     var expanded by remember { mutableStateOf(false) }
-    val invalidationIndex by viewModel.itemInvalidation.collectAsState()
+    val invalidation by viewModel.itemInvalidation.collectAsState()
     val showControls by mainViewModel?.editAudioQueue?.collectAsState() ?: remember { mutableStateOf(false) }
-    InvalidationComposable(invalidationIndex == index) {
+    InvalidationComposable(invalidation?.takeIf { index in it.positions }?.version) {
         val localFocusRequester = remember { FocusRequester() }
         val itemFocusRequester = focusRequester ?: localFocusRequester
         Row(

@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -72,8 +72,8 @@ open class PlaylistModel : ViewModel(), PlaybackService.Callback by EmptyPBSCall
     val progress = MediatorLiveData<PlaybackProgress>()
     val speed = MediatorLiveData<Float>()
     val playerState = MutableLiveData<PlayerState>()
-    private val _itemInvalidation: MutableStateFlow<Int?> = MutableStateFlow(null)
-    val itemInvalidation: StateFlow<Int?> = _itemInvalidation.asStateFlow()
+    private val _itemInvalidation: MutableStateFlow<ItemInvalidation?> = MutableStateFlow(null)
+    val itemInvalidation: StateFlow<ItemInvalidation?> = _itemInvalidation.asStateFlow()
     val connected : Boolean
         get() = service !== null
     var lastQuery: CharSequence? = null
@@ -213,17 +213,15 @@ open class PlaylistModel : ViewModel(), PlaybackService.Callback by EmptyPBSCall
     }
 
     fun stopAfter(position: Int) {
-        viewModelScope.launch {
-            _itemInvalidation.emit(position)
-        }
+        val previous = service?.playlistManager?.stopAfter ?: -1
         service?.playlistManager?.stopAfter = position
+        invalidateItems(setOf(previous, position))
     }
 
-    fun invalidateItem(position: Int) {
-        viewModelScope.launch {
-            if (_itemInvalidation.value == position) _itemInvalidation.emit(null)
-            _itemInvalidation.emit(position)
-        }
+    fun invalidateItem(position: Int) = invalidateItems(setOf(position))
+
+    private fun invalidateItems(positions: Set<Int>) {
+        _itemInvalidation.update { ItemInvalidation(positions, (it?.version ?: 0) + 1) }
     }
 
     fun play(position: Int) = service?.playIndex(position)
@@ -348,6 +346,11 @@ open class PlaylistModel : ViewModel(), PlaybackService.Callback by EmptyPBSCall
         fun get(activity: FragmentActivity) = ViewModelProvider(activity)[PlaylistModel::class.java]
     }
 }
+
+/**
+ * Request to refresh the play queue items at [positions]. [version] changes on each request.
+ */
+data class ItemInvalidation(val positions: Set<Int>, val version: Int)
 
 data class PlaybackProgress(
         val time: Long,
