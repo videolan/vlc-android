@@ -27,7 +27,7 @@ abstract class MedialibraryViewModel(context: Context) : SortableModel(context),
             },
             getBrowserModel = { null },
             getAllProviders = {
-                arrayOf(providers)
+                arrayOf<Any>(*providers)
             })
     }
 
