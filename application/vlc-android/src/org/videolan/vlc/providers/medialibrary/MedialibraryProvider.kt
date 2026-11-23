@@ -34,6 +34,7 @@ import androidx.paging.PagingState
 import androidx.paging.PositionalDataSource
 import androidx.paging.cachedIn
 import androidx.paging.toLiveData
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -182,6 +183,7 @@ abstract class MedialibraryProvider<T : MediaLibraryItem>(val context: Context, 
             dataSource.invalidate()
         }
         if (::pagingSource.isInitialized && !pagingSource.invalid) {
+            isRefreshing = true
             pagingSource.invalidate()
         }
         return true
@@ -228,58 +230,40 @@ abstract class MedialibraryProvider<T : MediaLibraryItem>(val context: Context, 
         override fun create() = MLDataSource().also { dataSource = it }
     }
 
+    /**
+     * Paging 3 source. Keys are page indexes: page `n` holds the items from `n * MEDIALIBRARY_PAGE_SIZE`.
+     */
     inner class MedialibraryPagingSource() : PagingSource<Int, T>() {
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, T> {
-            try {
-                val nextPageNumber = params.key ?: 0
-                if (checkPermissions()) {
-                    loading.postValue(false)
-                    return LoadResult.Page(
-                        data = emptyList(),
-                        prevKey = null,
-                        nextKey = null
-                    )
-                }
-                try {
+            if (checkPermissions()) {
+                loading.postValue(false)
+                return LoadResult.Page(data = emptyList(), prevKey = null, nextKey = null)
+            }
+            return try {
+                val pageIndex = params.key ?: 0
+                val page = withContext(Dispatchers.IO) {
                     waitForML()
-                } catch (_: Exception) {
-
+                    getPage(MEDIALIBRARY_PAGE_SIZE, pageIndex * MEDIALIBRARY_PAGE_SIZE)
                 }
-                val page = getPage(params.loadSize, params.loadSize * nextPageNumber)
-                try {
-                    var pagePosition = params.key ?: 0
-                    val nextKey = if (page.size < params.loadSize) null else nextPageNumber + 1
-                    return LoadResult.Page(
-                        itemsBefore = pagePosition * MEDIALIBRARY_PAGE_SIZE,
-                        data = page.toList(),
-                        prevKey = null,
-                        nextKey = nextKey
-                    )
-                } catch (e: IllegalArgumentException) {
-                }
-                isRefreshing = !medialibrary.isStarted
+                LoadResult.Page(
+                    data = page.toList(),
+                    prevKey = if (pageIndex > 0) pageIndex - 1 else null,
+                    nextKey = if (page.size < MEDIALIBRARY_PAGE_SIZE) null else pageIndex + 1,
+                    itemsBefore = pageIndex * MEDIALIBRARY_PAGE_SIZE
+                )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, e.message, e)
+                LoadResult.Error(e)
+            } finally {
+                if (params is LoadParams.Refresh) isRefreshing = !medialibrary.isStarted
             }
-            return LoadResult.Page(
-                data = emptyList(),
-                prevKey = null,
-                nextKey = null
-            )
         }
 
         override fun getRefreshKey(state: PagingState<Int, T>): Int? {
-            // Try to find the page key of the closest page to anchorPosition from
-            // either the prevKey or the nextKey; you need to handle nullability
-            // here.
-            //  * prevKey == null -> anchorPage is the first page.
-            //  * nextKey == null -> anchorPage is the last page.
-            //  * both prevKey and nextKey are null -> anchorPage is the
-            //    initial page, so return null.
-            return state.anchorPosition?.let { anchorPosition ->
-                val anchorPage = state.closestPageToPosition(anchorPosition)
-                anchorPage?.prevKey?.plus(1) ?: anchorPage?.nextKey?.minus(1)
-            }
+            // Reload the page containing the last accessed item
+            return state.anchorPosition?.let { it / MEDIALIBRARY_PAGE_SIZE }
         }
     }
 }
