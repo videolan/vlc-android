@@ -34,6 +34,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -194,7 +196,7 @@ fun AudioItemCard(
         animationSpec = tween(durationMillis = animDuration, easing = animEasing),
         label = "cardScale"
     )
-    val shadowElevation by animateDpAsState(
+    val cardElevation by animateDpAsState(
         targetValue = if (focused) 14.dp else 0.dp,
         animationSpec = tween(durationMillis = animDuration, easing = animEasing),
         label = "shadowElevation"
@@ -225,23 +227,21 @@ fun AudioItemCard(
 
     // Outer unscaled Box anchors focus and bringIntoView to fixed unscaled grid cell bounds
     // so DPAD LEFT/RIGHT navigation across a row NEVER triggers unpredictable vertical scroll!
+    // Only recompose when these change, not on every frame of the focus animation
+    val raised by remember { derivedStateOf { focused || scale > 1.001f } }
+    val showShadow by remember { derivedStateOf { shadowAlpha > 0f } }
     Box(
         modifier = modifier
-            .zIndex(if (focused || scale > 1.001f) 100f else 0f)
+            .zIndex(if (raised) 100f else 0f)
             .onFocusChanged {
                 focused = it.isFocused
             }
     ) {
-        if (shadowAlpha > 0f) {
+        if (showShadow) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = shadowAlpha
-                    }
-                    .shadow(shadowElevation, outerShape)
+                    .cardShadowLayer({ scale }, { shadowAlpha }, { cardElevation }, outerShape)
                     .background(containerColor ?: MaterialTheme.colorScheme.surfaceVariant, outerShape)
             )
         }
@@ -253,11 +253,7 @@ fun AudioItemCard(
                     scaleX = scale
                     scaleY = scale
                 }
-                .background(activeContainerColor, outerShape)
-                .border(
-                    border = if (outerBorderColor.alpha > 0.01f) BorderStroke(2.5.dp, outerBorderColor) else BorderStroke(0.dp, Transparent),
-                    shape = outerShape
-                )
+                .cardBackgroundAndBorder(12.dp, 2.5.dp, { activeContainerColor }, { outerBorderColor })
                 .clip(outerShape)
                 .openDetailsOnKey(item)
                 .combinedClickable(
@@ -363,14 +359,13 @@ fun AudioItemCard(
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
+                    // The animated color is only read when drawing
+                    BasicText(
                         item.title ?: "",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = titleTextColor,
-                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
+                        color = { titleTextColor },
                         modifier = Modifier
                             .fillMaxWidth()
                             .fadingMarquee(edgeWidth = 4.dp, marqueeOnlyOnFocus = true, isFocused = focused)

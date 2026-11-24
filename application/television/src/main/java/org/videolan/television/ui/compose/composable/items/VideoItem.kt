@@ -31,10 +31,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -124,7 +123,7 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
         animationSpec = tween(durationMillis = animDuration, easing = animEasing),
         label = "videoScale"
     )
-    val shadowElevation by animateDpAsState(
+    val cardElevation by animateDpAsState(
         targetValue = if (focused) 14.dp else 0.dp,
         animationSpec = tween(durationMillis = animDuration, easing = animEasing),
         label = "shadowElevation"
@@ -146,24 +145,22 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
     )
 
     val outerShape = RoundedCornerShape(12.dp)
+    // Only recompose when these change, not on every frame of the focus animation
+    val raised by remember { derivedStateOf { focused || scale > 1.001f } }
+    val showShadow by remember { derivedStateOf { shadowAlpha > 0f } }
 
     Box(
         modifier = modifier
-            .zIndex(if (focused || scale > 1.001f) 100f else 0f)
+            .zIndex(if (raised) 100f else 0f)
             .onFocusChanged {
                 focused = it.isFocused
             }
     ) {
-        if (shadowAlpha > 0f) {
+        if (showShadow) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = shadowAlpha
-                    }
-                    .shadow(shadowElevation, outerShape)
+                    .cardShadowLayer({ scale }, { shadowAlpha }, { cardElevation }, outerShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant, outerShape)
             )
         }
@@ -175,11 +172,7 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
                     scaleX = scale
                     scaleY = scale
                 }
-                .background(containerColor, outerShape)
-                .border(
-                    border = if (outerBorderColor.alpha > 0.01f) BorderStroke(2.5.dp, outerBorderColor) else BorderStroke(0.dp, Transparent),
-                    shape = outerShape
-                )
+                .cardBackgroundAndBorder(12.dp, 2.5.dp, { containerColor }, { outerBorderColor })
                 .clip(outerShape)
                 .openDetailsOnKey(video)
                 .combinedClickable(
