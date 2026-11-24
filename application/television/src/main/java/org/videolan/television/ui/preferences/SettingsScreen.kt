@@ -40,6 +40,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -49,8 +54,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import org.videolan.television.ui.compose.composable.components.rememberRegisteredFocusRequester
 import org.videolan.television.ui.compose.theme.VlcTVSettingsTheme
 import org.videolan.vlc.R
 
@@ -82,29 +88,15 @@ fun SettingsScreen(
  */
 @Composable
 private fun SettingsScreenContent() {
-    val provider = LocalSettingsProvider.current
     val context = LocalContext.current
-    val pendingFocusKey by provider.pendingFocusKey.collectAsState()
 
     val detailFocusRequester = remember { FocusRequester() }
     val selectedCategoryFocusRequester = remember { FocusRequester() }
     var isDetailFocused by remember { mutableStateOf(false) }
 
-    // Request initial focus on the sidebar
-    LaunchedEffect(Unit) {
-        selectedCategoryFocusRequester.requestFocus()
-    }
-
     // Intercept Back button when focus is in the detail pane
     BackHandler(enabled = isDetailFocused) {
         selectedCategoryFocusRequester.requestFocus()
-    }
-    
-    // Focus Trap: Forcefully keep focus in the detail pane during navigation
-    LaunchedEffect(pendingFocusKey) {
-        if (pendingFocusKey != null) {
-            detailFocusRequester.requestFocus()
-        }
     }
 
     Row(
@@ -153,16 +145,26 @@ fun SettingsSidebar(
     val provider = LocalSettingsProvider.current
     val categories by provider.categories.collectAsState()
     val selectedCategory by provider.selectedCategory.collectAsState()
-    val pendingFocusKey by provider.pendingFocusKey.collectAsState()
-    
-    val listState = rememberLazyListState()
 
-    // Sync scroll when the selected category changes externally (e.g., via search)
+    val listState = rememberLazyListState()
+    var initialFocusDone by remember { mutableStateOf(false) }
+    // Only the user moving in the sidebar selects the focused category. The other focus moves
+    // (initial focus, focused item removed during a navigation, back from the detail) must not.
+    var userNavigation by remember { mutableStateOf(false) }
+
+    // Sync scroll when the selected category changes externally (e.g., via search or a deep link)
     LaunchedEffect(selectedCategory) {
         selectedCategory?.let { sel ->
             val index = categories.indexOfFirst { it.title == sel.title }
             if (index != -1) {
                 listState.scrollToItem(index)
+                if (!initialFocusDone) {
+                    // The requester is only attached once the item is composed
+                    snapshotFlow { listState.layoutInfo.visibleItemsInfo.any { it.index == index } }.first { it }
+                    // A pending item focus means the detail pane takes the focus
+                    if (provider.pendingFocusKey.value == null) selectedCategoryFocusRequester.requestFocus()
+                    initialFocusDone = true
+                }
             }
         }
     }
@@ -177,7 +179,13 @@ fun SettingsSidebar(
         )
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onPreviewKeyEvent {
+                    if (it.type == KeyEventType.KeyDown && (it.key == Key.DirectionUp || it.key == Key.DirectionDown)) userNavigation = true
+                    false
+                }
+                .onFocusChanged { if (!it.hasFocus) userNavigation = false },
             contentPadding = PaddingValues(horizontal = 24.dp)
         ) {
             items(categories, key = { it.title }) { category ->
@@ -187,14 +195,13 @@ fun SettingsSidebar(
                 CategoryItem(
                     category = category,
                     isSelected = isSelected,
-                    onSelected = { 
-                        // Only update selection if this sidebar item was intentionally focused
-                        // and we are NOT in the middle of a navigation event.
-                        if (pendingFocusKey == null) {
-                            provider.selectCategory(category)
-                        }
+                    onSelected = {
+                        if (userNavigation) provider.selectCategory(category)
                     },
-                    onAction = onCategoryAction,
+                    onAction = {
+                        provider.selectCategory(category)
+                        onCategoryAction()
+                    },
                     focusRequester = if (isSelected) selectedCategoryFocusRequester else itemFocusRequester,
                     modifier = Modifier.focusProperties { 
                         detailFocusRequester?.let { right = it }
@@ -223,6 +230,8 @@ fun SettingsDetail(
     // Track the last focused item key for each category
     val lastFocusedItemPerCategory = remember { mutableMapOf<Int, String?>() }
     val listState = rememberLazyListState()
+    // Focus requesters of the composed items
+    val itemFocusRequesters = remember { mutableStateMapOf<String, FocusRequester>() }
 
     // Handle scrolling to the target item when navigation happens
     LaunchedEffect(category?.title, pendingFocusKey) {
@@ -233,22 +242,24 @@ fun SettingsDetail(
                 val index = currentCategory.items.indexOfFirst { it.key == target }
                 if (index != -1) {
                     listState.scrollToItem(index)
-                    
-                    // Wait for scroll and layout to settle
-                    snapshotFlow { listState.isScrollInProgress }
-                        .filter { !it }
-                        .first()
-                    
-                    return@LaunchedEffect
+                    // The requester is only attached once the item is composed
+                    val requester = snapshotFlow { itemFocusRequesters[target] }.filterNotNull().first()
+                    withFrameNanos { }
+                    requester.requestFocus()
                 }
+                // Consumed even if the focus failed (e.g. touch mode): a pending key blocks the sidebar
+                provider.consumeFocusKey()
             }
-            
-            // Only reset to top if we are NOT in navigation mode and NOT focused
-            if (pendingFocusKey == null && !detailPaneHasFocus) {
-                listState.scrollToItem(0)
-                // Reset the memory for this category since we are resetting its scroll to the top
-                lastFocusedItemPerCategory.remove(currentCategory.title)
-            }
+        }
+    }
+
+    // A category selected from the sidebar starts at the top. Not when navigating to one of its items.
+    LaunchedEffect(category?.title) {
+        val currentCategory = category ?: return@LaunchedEffect
+        if (provider.pendingFocusKey.value == null && !detailPaneHasFocus) {
+            listState.scrollToItem(0)
+            // Reset the memory for this category since we are resetting its scroll to the top
+            lastFocusedItemPerCategory.remove(currentCategory.title)
         }
     }
 
@@ -323,20 +334,10 @@ fun SettingsDetail(
                     items(currentCategory.items, key = { it.key }) { item ->
                         val isEnabled = provider.isEnabled(item)
                         val isHeader = item is SettingItem.Header
-                        val itemFocusRequester = remember { FocusRequester() }
-                        
-                        var itemHasFocus by remember { mutableStateOf(false) }
-
-                        // Only consume the navigation key once focused
-                        LaunchedEffect(itemHasFocus, pendingFocusKey) {
-                            if (itemHasFocus && item.key == pendingFocusKey) {
-                                provider.consumeFocusKey()
-                            }
-                        }
+                        val itemFocusRequester = rememberRegisteredFocusRequester(itemFocusRequesters, item.key)
 
                         val itemModifier = Modifier
                             .onFocusChanged { state ->
-                                itemHasFocus = state.hasFocus
                                 if (state.hasFocus) {
                                     lastFocusedItemPerCategory[categoryId] = item.key
                                 }
@@ -354,16 +355,11 @@ fun SettingsDetail(
 
                         // When the detail pane receives focus (e.g. via DPAD RIGHT from sidebar),
                         // redirect it to the last focused item in this category.
+                        // A pending navigation focuses its own target.
                         LaunchedEffect(detailPaneHasFocus, category?.title, pendingFocusKey) {
-                            if (detailPaneHasFocus && !isHeader && isEnabled) {
-                                val targetKey = pendingFocusKey
+                            if (detailPaneHasFocus && !isHeader && isEnabled && pendingFocusKey == null) {
                                 val lastKey = lastFocusedItemPerCategory[categoryId]
-                                
-                                if (targetKey != null) {
-                                    if (item.key == targetKey) {
-                                        itemFocusRequester.requestFocus()
-                                    }
-                                } else if (lastKey == item.key || (lastKey == null && item.key == firstFocusableKey)) {
+                                if (lastKey == item.key || (lastKey == null && item.key == firstFocusableKey)) {
                                     itemFocusRequester.requestFocus()
                                 }
                             }
