@@ -43,8 +43,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -69,8 +67,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.launch
 import org.videolan.resources.SCHEME_PACKAGE
 import org.videolan.resources.util.canReadStorage
+import org.videolan.television.ui.compose.composable.components.VLCButton
 import org.videolan.television.ui.compose.theme.BackgroundColorDark
-import org.videolan.television.ui.compose.theme.White
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.ui.compose.theme.Orange500
 import org.videolan.television.ui.compose.utils.VlcPreview
@@ -379,7 +377,8 @@ private fun NoPermissionView(onBackToSelection: () -> Unit, onNext: () -> Unit) 
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(16.dp))
-            OnboardingButton(
+            VLCButton(
+                icon = null,
                 text = vlcR.string.permission_ask_again,
                 onClick = onBackToSelection,
                 modifier = Modifier.focusRequester(askAgainFocusRequester)
@@ -445,32 +444,6 @@ private fun AllSetPage(isVisible: Boolean, permissionGranted: Boolean, onFinish:
 }
 
 /**
- * Local button component for onboarding to avoid modifying the common VLCButton
- * and to satisfy the "no icon" requirement.
- */
-@Composable
-fun OnboardingButton(text: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    Button(
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (focused) White else BackgroundColorDark.copy(alpha = 0.4F),
-            contentColor = if (focused) MaterialTheme.colorScheme.background else White.copy(alpha = 0.4F)
-        ),
-        onClick = onClick,
-        modifier = modifier
-            .padding(8.dp)
-            .onFocusChanged {
-                focused = it.isFocused
-            }
-    ) {
-        Text(
-            text = stringResource(text),
-            modifier = Modifier.padding(8.dp)
-        )
-    }
-}
-
-/**
  * Common layout wrapper for onboarding pages to ensure consistent button placement.
  */
 @Composable
@@ -495,7 +468,8 @@ fun OnboardingPage(
         )
 
         if (buttonText != null && onButtonClick != null) {
-            OnboardingButton(
+            VLCButton(
+                icon = null,
                 text = buttonText,
                 onClick = onButtonClick,
                 modifier = buttonModifier.align(Alignment.BottomCenter)
@@ -525,13 +499,5 @@ private fun WelcomePagePreview() {
 private fun AllSetPagePreview() {
     VlcPreview {
         AllSetPage(isVisible = true, permissionGranted = true, onFinish = {})
-    }
-}
-
-@Preview
-@Composable
-private fun OnboardingButtonPreview() {
-    VlcPreview {
-        OnboardingButton(text = vlcR.string.next, onClick = {})
     }
 }

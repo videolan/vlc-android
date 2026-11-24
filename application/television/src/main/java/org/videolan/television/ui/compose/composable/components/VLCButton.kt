@@ -49,11 +49,19 @@ import org.videolan.television.ui.compose.theme.BackgroundColorDark
 import org.videolan.television.ui.compose.theme.White
 import org.videolan.television.ui.compose.utils.VlcPreview
 
+/**
+ * Button that turns white when focused
+ * @param icon optional icon, shown before the text. The text describes it
+ * @param text the button text
+ */
 @Composable
-fun VLCButton(icon: Int, text: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun VLCButton(icon: Int?, text: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Button(
-        colors = ButtonDefaults.buttonColors(containerColor = if (focused) White else BackgroundColorDark.copy(0.4F)),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (focused) White else BackgroundColorDark.copy(0.4F),
+            contentColor = if (focused) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface.copy(0.4F)
+        ),
         onClick = onClick,
         modifier = modifier
             .padding(8.dp)
@@ -61,10 +69,9 @@ fun VLCButton(icon: Int, text: Int, modifier: Modifier = Modifier, onClick: () -
                 focused = it.isFocused
             }
     ) {
-        Icon(
+        if (icon != null) Icon(
             painter = painterResource(icon),
-            tint = if (focused) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface.copy(0.4F),
-            contentDescription = stringResource(id = R.string.preferences),
+            contentDescription = null,
             modifier = Modifier
                 .width(24.dp)
                 .height(24.dp)
@@ -72,7 +79,6 @@ fun VLCButton(icon: Int, text: Int, modifier: Modifier = Modifier, onClick: () -
         )
         Text(
             text = stringResource(text),
-            color = if (focused) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface.copy(0.4F),
             modifier = Modifier
                 .padding(8.dp)
         )
