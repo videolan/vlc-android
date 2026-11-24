@@ -38,6 +38,7 @@ import org.videolan.television.ui.COLOR_PICKER_SELECTED_COLOR
 import org.videolan.television.ui.DefaultTvActivity
 import org.videolan.television.ui.compose.theme.VlcTVSettingsTheme
 import org.videolan.tools.*
+import org.videolan.tools.Settings.isPinCodeSet
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.PinCodeActivity
 import org.videolan.vlc.gui.PinCodeReason
@@ -59,7 +60,7 @@ class PreferencesActivity : DefaultTvActivity() {
                 SettingsScreen(viewModel)
             }
         }
-        if (Settings.getInstance(this).getBoolean(KEY_RESTRICT_SETTINGS, false)) {
+        if (Settings.getInstance(this).getBoolean(KEY_RESTRICT_SETTINGS, false) && isPinCodeSet()) {
             val intent = PinCodeActivity.getIntent(this, PinCodeReason.CHECK)
             startActivityForResult(intent, REQUEST_CODE_PIN_CHECK)
         }

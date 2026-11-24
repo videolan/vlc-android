@@ -803,10 +803,14 @@ class SettingsViewModel @Inject constructor(
      * @return True if the item is enabled.
      */
     override fun isEnabled(item: SettingItem): Boolean {
+        // The restrictions can't be enabled without a PIN: the PIN creation can be cancelled
+        if ((item.key == KEY_RESTRICT_SETTINGS || item.key == KEY_SAFE_MODE) && !isPinSet()) return false
         val depKey = item.dependencyKey ?: return true
         val depValue = getBooleanValue(depKey)
         return if (item.disableIfDependencyIsSet) !depValue else depValue
     }
+
+    private fun isPinSet() = readPrefs { getString(KEY_SAFE_MODE_PIN, "")?.isNotBlank() == true }
 
     /**
      * Retrieves the current integer value for a specific slider item.

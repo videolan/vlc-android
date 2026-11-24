@@ -250,6 +250,22 @@ class SettingsViewModelTest {
     }
 
     /**
+     * Verifies that the restrictions can only be enabled once a PIN exists (its creation can be cancelled).
+     */
+    @Test
+    fun whenNoPinIsSet_restrictionsAreDisabled() = runTest {
+        val restrictSettings = SettingItem.Toggle(org.videolan.tools.KEY_RESTRICT_SETTINGS, 0, defaultValue = false)
+        val safeMode = SettingItem.Toggle(org.videolan.tools.KEY_SAFE_MODE, 0, defaultValue = false)
+        assertEquals(false, viewModel.isEnabled(restrictSettings))
+        assertEquals(false, viewModel.isEnabled(safeMode))
+
+        settings.edit().putString(org.videolan.tools.KEY_SAFE_MODE_PIN, "1234").apply()
+
+        assertTrue(viewModel.isEnabled(restrictSettings))
+        assertTrue(viewModel.isEnabled(safeMode))
+    }
+
+    /**
      * Verifies that the visibility is refreshed when a preference changes outside of the ViewModel.
      */
     @Test

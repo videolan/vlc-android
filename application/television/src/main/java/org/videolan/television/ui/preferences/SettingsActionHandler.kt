@@ -45,6 +45,7 @@ import org.videolan.resources.*
 import org.videolan.resources.util.startRemoteAccess
 import org.videolan.resources.util.stopRemoteAccess
 import org.videolan.tools.*
+import org.videolan.tools.Settings.isPinCodeSet
 import org.videolan.vlc.MediaParsingService
 import org.videolan.vlc.R
 import org.videolan.vlc.StartActivity
@@ -169,7 +170,9 @@ class SettingsActionHandler @Inject constructor(
             }
             KEY_ACTION_QUIT_APP -> android.os.Process.killProcess(android.os.Process.myPid())
             KEY_ACTION_MODIFY_PIN_CODE -> {
-                val intent = org.videolan.vlc.gui.PinCodeActivity.getIntent(context, org.videolan.vlc.gui.PinCodeReason.MODIFY)
+                // No PIN yet (its creation was cancelled): create it
+                val reason = if (context.isPinCodeSet()) org.videolan.vlc.gui.PinCodeReason.MODIFY else org.videolan.vlc.gui.PinCodeReason.FIRST_CREATION
+                val intent = org.videolan.vlc.gui.PinCodeActivity.getIntent(context, reason)
                 (context as? Activity)?.startActivityForResult(intent, REQUEST_CODE_PIN_MODIFY)
             }
             KEY_ACTION_REMOTE_ACCESS_STATUS -> {
