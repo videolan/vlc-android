@@ -61,7 +61,7 @@ class PreferencesActivity : DefaultTvActivity() {
         }
         if (Settings.getInstance(this).getBoolean(KEY_RESTRICT_SETTINGS, false)) {
             val intent = PinCodeActivity.getIntent(this, PinCodeReason.CHECK)
-            startActivityForResult(intent, 0)
+            startActivityForResult(intent, REQUEST_CODE_PIN_CHECK)
         }
         if (savedInstanceState == null) {
             val extraEndPoint = if (intent.hasExtra(EXTRA_PREF_END_POINT)) {
@@ -78,7 +78,7 @@ class PreferencesActivity : DefaultTvActivity() {
             return
         }
         if (resultCode != RESULT_OK) {
-            if (requestCode == 0) finish() // Pin code check failed
+            if (requestCode == REQUEST_CODE_PIN_CHECK) finish() // Pin code check failed
             super.onActivityResult(requestCode, resultCode, data)
             return
         }

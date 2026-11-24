@@ -105,7 +105,7 @@ class SettingsActionHandler @Inject constructor(
                 val filePickerIntent = Intent(context, FilePickerActivity::class.java).apply {
                     putExtra(KEY_PICKER_TYPE, PickerType.SETTINGS.ordinal)
                 }
-                (context as? Activity)?.startActivityForResult(filePickerIntent, 10002)
+                (context as? Activity)?.startActivityForResult(filePickerIntent, REQUEST_CODE_SETTINGS_RESTORE)
             }
             KEY_ACTION_NIGHTLY_INSTALL -> {
                 android.app.AlertDialog.Builder(context)
@@ -136,7 +136,7 @@ class SettingsActionHandler @Inject constructor(
                 val filePickerIntent = Intent(context, FilePickerActivity::class.java).apply {
                     putExtra(KEY_PICKER_TYPE, PickerType.SOUNDFONT.ordinal)
                 }
-                (context as? Activity)?.startActivityForResult(filePickerIntent, 10000)
+                (context as? Activity)?.startActivityForResult(filePickerIntent, REQUEST_CODE_SOUNDFONT_PICKER)
             }
             KEY_ACTION_SLEEP_TIMER -> {
                 (context as? FragmentActivity)?.let {
@@ -166,7 +166,7 @@ class SettingsActionHandler @Inject constructor(
             KEY_ACTION_QUIT_APP -> android.os.Process.killProcess(android.os.Process.myPid())
             KEY_ACTION_MODIFY_PIN_CODE -> {
                 val intent = org.videolan.vlc.gui.PinCodeActivity.getIntent(context, org.videolan.vlc.gui.PinCodeReason.MODIFY)
-                (context as? Activity)?.startActivityForResult(intent, 0)
+                (context as? Activity)?.startActivityForResult(intent, REQUEST_CODE_PIN_MODIFY)
             }
             KEY_ACTION_REMOTE_ACCESS_STATUS -> {
                 context.startActivity(Intent(context, StartActivity::class.java).apply { action = "vlc.remoteaccess.share" })

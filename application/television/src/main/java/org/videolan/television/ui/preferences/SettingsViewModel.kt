@@ -883,7 +883,10 @@ class SettingsViewModel @Inject constructor(
             KEY_SUBTITLES_SHADOW_COLOR -> REQUEST_CODE_COLOR_SHADOW
             KEY_SUBTITLES_OUTLINE_COLOR -> REQUEST_CODE_COLOR_OUTLINE
             KEY_SUBTITLES_BACKGROUND_COLOR -> REQUEST_CODE_COLOR_BACKGROUND
-            else -> 0
+            else -> {
+                Log.w("VLC/SettingsViewModel", "No color request code for ${item.key}")
+                return
+            }
         }
         (context as? Activity)?.startActivityForResult(intent, requestCode)
     }

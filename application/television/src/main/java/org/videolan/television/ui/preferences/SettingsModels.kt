@@ -35,6 +35,8 @@ const val REQUEST_CODE_COLOR_OUTLINE = 4
 const val REQUEST_CODE_SOUNDFONT_PICKER = 10000
 const val REQUEST_CODE_SETTINGS_RESTORE = 10002
 const val REQUEST_CODE_RESTART_APP = 10001
+const val REQUEST_CODE_PIN_CHECK = 10003
+const val REQUEST_CODE_PIN_MODIFY = 10004
 
 /**
  * Represents the way a slider value is displayed to the user.
