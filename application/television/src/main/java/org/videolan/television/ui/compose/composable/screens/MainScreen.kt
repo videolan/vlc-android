@@ -77,6 +77,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,10 +96,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.videolan.television.R
@@ -625,15 +624,18 @@ private fun VLCContentPanel(backStack: NavBackStack<NavKey>, modifier: Modifier 
         }
         return
     }
-    NavDisplay(
-        backStack = backStack,
+    val destination = backStack.lastOrNull() as? MainDestination ?: return
+    // The back stack only holds the current tab: keep the saved state (scroll, focus) of each tab
+    // so that it's restored when coming back to it
+    val tabsStateHolder = rememberSaveableStateHolder()
+    Box(
         modifier = modifier
             .padding(top = 8.dp)
             .fillMaxSize()
-    ) { destination ->
-        NavEntry(destination) { destinationKey ->
+    ) {
+        tabsStateHolder.SaveableStateProvider(destination.toString()) {
             TabPanels(
-                destinationKey as MainDestination,
+                destination,
                 onFocusExit = { onVisibleChange(true) },
                 onFocusEnter = { onVisibleChange(false) }
             )
