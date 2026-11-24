@@ -31,6 +31,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
@@ -572,8 +573,12 @@ class SettingsViewModel @Inject constructor(
      * @param value The new string value.
      */
     override fun updateStringSetting(context: Context, item: SettingItem, value: String) {
+        if (item.key == "network_caching") {
+            val clamped = clampNetworkCaching(context, value)
+            if (clamped != value) return updateStringSetting(context, item, clamped)
+        }
         val key = item.getEffectiveKey()
-        
+
         // Handle specialized storage types based on SettingType
         when (item.type) {
             SettingType.INT -> {
@@ -628,6 +633,16 @@ class SettingsViewModel @Inject constructor(
         }
         
         refreshCategories()
+    }
+
+    /**
+     * Keeps the network caching in [0, 60000] ms, warning the user when the value is changed.
+     */
+    private fun clampNetworkCaching(context: Context, value: String): String {
+        val parsed = value.toIntOrNull()
+        val clamped = parsed?.coerceIn(0, 60000) ?: 0
+        if (parsed != clamped) Toast.makeText(context, R.string.network_caching_popup, Toast.LENGTH_SHORT).show()
+        return clamped.toString()
     }
 
     /**
