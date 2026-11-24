@@ -37,10 +37,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.videolan.television.ui.compose.theme.VlcTVTheme
@@ -57,12 +59,6 @@ fun Modifier.shimmer(
     shape: Shape = RoundedCornerShape(8.dp),
     targetValue: Float = 1000f
 ): Modifier = composed {
-    val shimmerColors = listOf(
-        Color.White.copy(alpha = 0.05f),
-        Color.White.copy(alpha = 0.2f),
-        Color.White.copy(alpha = 0.05f),
-    )
-
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnimation = transition.animateFloat(
         initialValue = 0f,
@@ -74,13 +70,21 @@ fun Modifier.shimmer(
         label = "shimmer"
     )
 
-    val brush = Brush.linearGradient(
-        colors = shimmerColors,
-        start = Offset.Zero,
-        end = Offset(x = translateAnimation.value, y = translateAnimation.value)
-    )
-    this.background(brush, shape)
+    // The animation is only read when drawing, so the shimmer doesn't recompose on every frame
+    this.drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        onDrawBehind {
+            val end = translateAnimation.value
+            drawOutline(outline, Brush.linearGradient(colors = shimmerColors, start = Offset.Zero, end = Offset(x = end, y = end)))
+        }
+    }
 }
+
+private val shimmerColors = listOf(
+    Color.White.copy(alpha = 0.05f),
+    Color.White.copy(alpha = 0.2f),
+    Color.White.copy(alpha = 0.05f),
+)
 
 @Composable
 fun VideoItemPlaceholder(modifier: Modifier = Modifier, inCard: Boolean = true) {

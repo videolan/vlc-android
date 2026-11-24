@@ -59,12 +59,13 @@ fun MiniVisualizer(color: Color = WhiteTransparent50, viewModel: PlaylistModel =
     MiniVisualizer(color, playerState.value?.playing == true)
 }
 
+private val firstBarValues = floatArrayOf(0.7f, 0.3f, 0.9f, 0.7f, 0.7f, 0.7f, 0.4f, 0.6f, 0.8f, 0.6f, 0.3f, 0.2f, 0.1f, 0.9f, 0.1f, 0.5f, 0.2f, 0.3f, 0.1f, 0.7f, 0.6f, 0.5f, 0.8f, 0.3f, 0.8f, 0.1f)
+private val secondBarValues = floatArrayOf(0.2f, 0.8f, 0.7f, 0.8f, 0.8f, 0.3f, 0.5f, 0.4f, 0.8f, 0.3f, 0.7f, 0.9f, 0.5f, 0.8f, 0.1f, 0.3f, 0.2f, 0.5f, 0.2f, 0.7f, 0.3f, 0.4f, 0.1f, 0.5f, 0.7f, 0.2f)
+private val thirdBarValues = floatArrayOf(0.3f, 0.1f, 0.3f, 0.3f, 0.3f, 0.7f, 0.7f, 0.9f, 0.3f, 0.7f, 0.0f, 0.9f, 0.3f, 0.2f, 0.4f, 0.8f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 0.3f, 0.2f, 0.5f, 0.7f, 0.5f)
+private val barOrigin = TransformOrigin(0.5F, 1F)
+
 @Composable
 fun MiniVisualizer(color: Color = WhiteTransparent50, isPlaying: Boolean) {
-    val firstBarValues = arrayOf(0.7f, 0.3f, 0.9f, 0.7f, 0.7f, 0.7f, 0.4f, 0.6f, 0.8f, 0.6f, 0.3f, 0.2f, 0.1f, 0.9f, 0.1f, 0.5f, 0.2f, 0.3f, 0.1f, 0.7f, 0.6f, 0.5f, 0.8f, 0.3f, 0.8f, 0.1f)
-    val secondBarValues = arrayOf(0.2f, 0.8f, 0.7f, 0.8f, 0.8f, 0.3f, 0.5f, 0.4f, 0.8f, 0.3f, 0.7f, 0.9f, 0.5f, 0.8f, 0.1f, 0.3f, 0.2f, 0.5f, 0.2f, 0.7f, 0.3f, 0.4f, 0.1f, 0.5f, 0.7f, 0.2f)
-    val thirdBarValues = arrayOf(0.3f, 0.1f, 0.3f, 0.3f, 0.3f, 0.7f, 0.7f, 0.9f, 0.3f, 0.7f, 0.0f, 0.9f, 0.3f, 0.2f, 0.4f, 0.8f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 0.3f, 0.2f, 0.5f, 0.7f, 0.5f)
-
     val firstBarAnimatable = remember { Animatable(firstBarValues[0]) }
     val secondBarAnimatable = remember { Animatable(secondBarValues[0]) }
     val thirdBarAnimatable = remember { Animatable(thirdBarValues[0]) }
@@ -110,21 +111,31 @@ fun MiniVisualizer(color: Color = WhiteTransparent50, isPlaying: Boolean) {
             Modifier
                 .fillMaxHeight()
                 .weight(1F)
-                .graphicsLayer(scaleY = firstBarAnimatable.value, transformOrigin = TransformOrigin(0.5F, 1F))
+                // Read in the layer block: the bars animate without recomposing
+                .graphicsLayer {
+                    scaleY = firstBarAnimatable.value
+                    transformOrigin = barOrigin
+                }
                 .background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
         )
         Box(
             Modifier
                 .fillMaxHeight()
                 .weight(1F)
-                .graphicsLayer(scaleY = secondBarAnimatable.value, transformOrigin = TransformOrigin(0.5F, 1F))
+                .graphicsLayer {
+                    scaleY = secondBarAnimatable.value
+                    transformOrigin = barOrigin
+                }
                 .background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
         )
         Box(
             Modifier
                 .fillMaxHeight()
                 .weight(1F)
-                .graphicsLayer(scaleY = thirdBarAnimatable.value, transformOrigin = TransformOrigin(0.5F, 1F))
+                .graphicsLayer {
+                    scaleY = thirdBarAnimatable.value
+                    transformOrigin = barOrigin
+                }
                 .background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
         )
     }
