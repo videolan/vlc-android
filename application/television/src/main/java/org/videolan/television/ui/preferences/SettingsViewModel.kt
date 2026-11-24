@@ -634,7 +634,13 @@ class SettingsViewModel @Inject constructor(
                     try {
                         restartLibVLC()
                     } catch (e: IllegalStateException) {
+                        // LibVLC can't start with these options: reset them so that playback keeps working
                         Log.e("SettingsViewModel", "Invalid custom options", e)
+                        Toast.makeText(context, R.string.custom_libvlc_options_invalid, Toast.LENGTH_LONG).show()
+                        settings.edit { putString(key, "") }
+                        _settingsValues[key] = ""
+                        refreshCategories()
+                        restartLibVLC()
                     }
                 }
             }
