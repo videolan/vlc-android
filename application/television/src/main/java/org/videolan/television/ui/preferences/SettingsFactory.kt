@@ -28,6 +28,7 @@ import android.content.Context
 import android.graphics.Color
 import org.videolan.tools.*
 import org.videolan.vlc.R
+import org.videolan.vlc.util.FeatureFlag
 
 /**
  * Factory class for defining the settings categories and items used in the TV UI.
@@ -662,17 +663,27 @@ object SettingsFactory {
     )
 
     /**
+     * One toggle per [FeatureFlag], under a header. Empty when there is no optional feature.
+     */
+    private fun createOptionalFeatureItems(): List<SettingItem> {
+        if (FeatureFlag.entries.isEmpty()) return emptyList()
+        return listOf(SettingItem.Header(R.string.optional_features)) + FeatureFlag.entries.map { flag ->
+            SettingItem.Toggle(
+                key = flag.getKey(),
+                title = flag.title,
+                defaultValue = false,
+                dependencyKey = flag.dependsOn?.getKey()
+            )
+        }
+    }
+
+    /**
      * Defines the Advanced settings category.
      */
     private fun createAdvancedCategory(context: Context) = SettingCategory(
         title = R.string.advanced_prefs_category,
         icon = R.drawable.ic_pref_advanced_settings,
-        items = listOf(
-            SettingItem.Action(
-                key = KEY_ACTION_OPTIONAL_FEATURES,
-                title = R.string.optional_features,
-                summary = R.string.optional_features_summary
-            ),
+        items = createOptionalFeatureItems() + listOf(
             SettingItem.Input(
                 key = "network_caching",
                 title = R.string.network_caching,

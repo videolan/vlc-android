@@ -58,11 +58,13 @@ import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.PinCodeActivity
 import org.videolan.vlc.gui.PinCodeReason
+import org.videolan.vlc.gui.dialogs.FeatureFlagWarningDialog
 import org.videolan.vlc.gui.dialogs.FeatureTouchOnlyWarningDialog
 import org.videolan.vlc.gui.helpers.restartMediaPlayer
 import org.videolan.vlc.gui.preferences.PreferenceVisibilityManager
 import org.videolan.vlc.gui.preferences.search.PreferenceItem
 import org.videolan.vlc.gui.preferences.search.PreferenceParser
+import org.videolan.vlc.util.FeatureFlagManager
 import org.videolan.vlc.util.LocaleUtil
 import javax.inject.Inject
 
@@ -404,7 +406,21 @@ class SettingsViewModel @Inject constructor(
      */
     override fun updateBooleanSetting(context: Context, item: SettingItem.Toggle, value: Boolean) {
         val key = item.getEffectiveKey()
-        
+
+        // Optional features with a warning are only enabled once the warning is accepted
+        FeatureFlagManager.getByKey(key)?.let { flag ->
+            if (value && flag.warning != null) {
+                (context as? FragmentActivity)?.let { activity ->
+                    FeatureFlagWarningDialog.newInstance(flag) {
+                        settings.edit { putBoolean(key, true) }
+                        _settingsValues[key] = true
+                        refreshCategories()
+                    }.show(activity.supportFragmentManager, FeatureFlagWarningDialog::class.simpleName)
+                }
+                return
+            }
+        }
+
         // Side effects for boolean settings
         when (item.key) {
             PREF_TV_UI -> {

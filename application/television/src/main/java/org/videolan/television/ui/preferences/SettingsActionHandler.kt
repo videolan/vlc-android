@@ -58,7 +58,6 @@ import org.videolan.vlc.gui.dialogs.RenameDialog
 import org.videolan.vlc.gui.dialogs.SleepTimerDialog
 import org.videolan.vlc.gui.helpers.MedialibraryUtils
 import org.videolan.vlc.gui.helpers.hf.StoragePermissionsDelegate.Companion.getWritePermission
-import org.videolan.vlc.gui.preferences.EXTRA_PREF_END_POINT
 import org.videolan.vlc.gui.preferences.search.PreferenceParser
 import org.videolan.vlc.providers.PickerType
 import org.videolan.vlc.util.AutoUpdate
@@ -94,12 +93,6 @@ class SettingsActionHandler @Inject constructor(
         onRefresh: () -> Unit
     ) {
         when (item.key) {
-            KEY_ACTION_OPTIONAL_FEATURES -> {
-                val intent = Intent(context, PreferencesActivity::class.java).apply {
-                    putExtra(EXTRA_PREF_END_POINT, R.xml.preferences_optional)
-                }
-                context.startActivity(intent)
-            }
             KEY_ACTION_EXPORT_SETTINGS -> exportSettings(context, scope)
             KEY_ACTION_RESTORE_SETTINGS -> {
                 val filePickerIntent = Intent(context, FilePickerActivity::class.java).apply {

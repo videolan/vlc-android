@@ -94,20 +94,4 @@ class SettingsActionHandlerTest {
         
         verify { android.os.Process.killProcess(123) }
     }
-
-    /**
-     * Verifies that 'optional_features' correctly starts the PreferencesActivity
-     * with the correct XML resource.
-     */
-    @Test
-    fun whenOptionalFeaturesActionIsExecuted_preferencesActivityIsStarted() {
-        val item = SettingItem.Action(KEY_ACTION_OPTIONAL_FEATURES, 0)
-        
-        every { anyConstructed<Intent>().putExtra(any<String>(), any<Int>()) } returns mockk()
-        every { context.startActivity(any()) } just Runs
-        
-        handler.execute(context, testScope, item) {}
-        
-        verify { context.startActivity(any()) }
-    }
 }
