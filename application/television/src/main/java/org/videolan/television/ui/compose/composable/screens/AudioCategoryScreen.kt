@@ -63,6 +63,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableIntStateOf
@@ -362,6 +363,16 @@ fun AudioCategoryScreenContent(
     var actionsFocused by remember { mutableStateOf(false) }
 
     val contentFocusRequester = remember { FocusRequester() }
+    // A playlist's duration comes from its tracks, already loaded off the main thread
+    val duration by remember(item, trackList) {
+        derivedStateOf {
+            when (item) {
+                is Album -> item.duration
+                is Playlist -> trackList.sumOf { it.length }
+                else -> 0L
+            }
+        }
+    }
 
     BackHandler(enabled = !actionsFocused) {
         scope.launch {
@@ -410,6 +421,7 @@ fun AudioCategoryScreenContent(
                             Column {
                                 AudioCategoryHeader(
                                     item = item,
+                                    duration = duration,
                                     coverBitmap = coverBitmap,
                                     darkMutedColor = darkMutedColor,
                                     playFocusRequester = playFocusRequester,
@@ -520,6 +532,7 @@ fun AudioCategoryScreenContent(
 @Composable
 private fun AudioCategoryHeader(
     item: MediaLibraryItem,
+    duration: Long,
     coverBitmap: Bitmap?,
     darkMutedColor: Color?,
     playFocusRequester: FocusRequester,
@@ -563,11 +576,6 @@ private fun AudioCategoryHeader(
                 Text(text = subtitle, style = MaterialTheme.typography.headlineSmall.copy(shadow = textShadow), color = WhiteTransparent90, maxLines = 1, modifier = Modifier.fadingMarquee())
             }
 
-            val duration = when (item) {
-                is Album -> item.duration
-                is Playlist -> item.tracks.sumOf { it.length }
-                else -> 0L
-            }
             if (duration > 0) {
                 Text(text = Tools.millisToString(duration), style = MaterialTheme.typography.titleMedium.copy(shadow = textShadow), color = WhiteTransparent90)
             }

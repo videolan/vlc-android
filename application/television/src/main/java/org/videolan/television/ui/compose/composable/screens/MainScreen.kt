@@ -137,8 +137,11 @@ fun MainScreen(viewModel: MainActivityViewModel? = if (LocalInspectionMode.curre
     val newStorageDetected by viewModel?.newStorageDetected?.collectAsState() ?: remember { mutableStateOf(null) }
 
     if (newStorageDetected != null) {
-        val uuid = FileUtils.getFileNameFromPath(newStorageDetected)
-        val deviceName = FileUtils.getStorageTag(uuid) ?: uuid
+        // Reflection and a system service call: done once per storage, not on every recomposition
+        val deviceName = remember(newStorageDetected) {
+            val uuid = FileUtils.getFileNameFromPath(newStorageDetected)
+            FileUtils.getStorageTag(uuid) ?: uuid
+        }
         val message = String.format(stringResource(org.videolan.vlc.R.string.ml_external_storage_msg), deviceName)
 
         AlertDialog(

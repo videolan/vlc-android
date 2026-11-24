@@ -64,6 +64,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -84,6 +85,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.Album
@@ -323,14 +326,17 @@ private fun MediaInfoDetails(
     fileSize: Long,
     tracks: List<TrackData>
 ) {
-    val totalLength = remember(item) {
-        when (item) {
-            is MediaWrapper -> item.length
-            is Artist -> item.tracks?.sumOf { it.length } ?: 0L
-            is Album -> item.tracks?.sumOf { it.length } ?: 0L
-            is Genre -> item.tracks?.sumOf { it.length } ?: 0L
-            is Playlist -> item.tracks?.sumOf { it.length } ?: 0L
-            else -> 0L
+    // The tracks come from the media library: loaded off the main thread
+    val totalLength by produceState(initialValue = (item as? MediaWrapper)?.length ?: 0L, item) {
+        if (item is MediaWrapper) return@produceState
+        value = withContext(Dispatchers.IO) {
+            when (item) {
+                is Artist -> item.tracks?.sumOf { it.length } ?: 0L
+                is Album -> item.tracks?.sumOf { it.length } ?: 0L
+                is Genre -> item.tracks?.sumOf { it.length } ?: 0L
+                is Playlist -> item.tracks?.sumOf { it.length } ?: 0L
+                else -> 0L
+            }
         }
     }
 
