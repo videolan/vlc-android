@@ -87,7 +87,7 @@ import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.ui.compose.utils.rememberVlcSnackbarHostState
 import org.videolan.television.viewmodel.FileBrowserViewModel
 import org.videolan.television.viewmodel.MainActivityViewModel
-import org.videolan.tools.Settings
+import org.videolan.television.util.TvSettings
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.gui.view.EmptyLoadingState
 import org.videolan.vlc.util.MediaListEntry
@@ -225,7 +225,7 @@ private fun BrowserScreenContent(
                 }
             }
             Box(modifier) {
-                val isPinned by Settings.audioPlayerPinned.observeAsState(false)
+                val isPinned by TvSettings.audioPlayerPinned.observeAsState(false)
                 val showAudioPlayer by PlaylistManager.showAudioPlayer.observeAsState(false)
                 val pinOffset by animateDpAsState(if (isPinned && showAudioPlayer) VlcTVTheme.dimens.miniPlayerWidth else 0.dp, label = "pinOffset")
 

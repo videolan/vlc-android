@@ -63,7 +63,7 @@ import org.videolan.television.ui.compose.composable.lists.VideoList
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.ui.compose.utils.LocalMainContentFocusRequester
 import org.videolan.television.ui.compose.utils.rememberVlcSnackbarHostState
-import org.videolan.tools.Settings
+import org.videolan.television.util.TvSettings
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.television.viewmodel.MainActivityViewModel
 
@@ -98,7 +98,7 @@ fun VideoGroupScreenContent(modifier: Modifier, folder: Folder? = null, group : 
             Text(text = if (folder != null) stringResource(R.string.talkback_folder, folder.title) else stringResource(R.string.talkback_video_group, group!!.title))
         }
         Box(modifier) {
-            val isPinned by Settings.audioPlayerPinned.observeAsState(false)
+            val isPinned by TvSettings.audioPlayerPinned.observeAsState(false)
             val showAudioPlayer by PlaylistManager.showAudioPlayer.observeAsState(false)
             val pinOffset by animateDpAsState(if (isPinned && showAudioPlayer) VlcTVTheme.dimens.miniPlayerWidth else 0.dp, label = "pinOffset")
 

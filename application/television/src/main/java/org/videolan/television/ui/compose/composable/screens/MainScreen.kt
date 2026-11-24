@@ -122,9 +122,10 @@ import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.ui.compose.utils.rememberVlcSnackbarHostState
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
-import org.videolan.tools.KEY_AUDIO_TAB
-import org.videolan.tools.KEY_MAIN_TAB
-import org.videolan.tools.KEY_VIDEO_TAB
+import org.videolan.television.util.KEY_AUDIO_TAB
+import org.videolan.television.util.KEY_MAIN_TAB
+import org.videolan.television.util.KEY_VIDEO_TAB
+import org.videolan.television.util.TvSettings
 import org.videolan.tools.Settings
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.util.FileUtils
@@ -211,7 +212,7 @@ fun MainContent(
 ) {
     val contentFocusRequester = remember { FocusRequester() }
     Box(modifier) {
-        val isPinned by Settings.audioPlayerPinned.observeAsState(false)
+        val isPinned by TvSettings.audioPlayerPinned.observeAsState(false)
         val showAudioPlayer by PlaylistManager.showAudioPlayer.observeAsState(false)
         val pinOffset by animateDpAsState(if (isPinned && showAudioPlayer) VlcTVTheme.dimens.miniPlayerWidth else 0.dp, label = "pinOffset")
 

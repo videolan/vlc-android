@@ -90,7 +90,7 @@ import kotlinx.coroutines.launch
 import org.videolan.television.R
 import org.videolan.television.ui.compose.theme.Orange500
 import org.videolan.television.ui.compose.utils.VlcPreview
-import org.videolan.tools.KEY_SIDE_PANEL_DISCOVERED
+import org.videolan.television.util.KEY_SIDE_PANEL_DISCOVERED
 import org.videolan.tools.Settings
 import org.videolan.vlc.util.MediaListEntry
 

@@ -154,7 +154,7 @@ import org.videolan.television.ui.compose.theme.WhiteTransparent90
 import org.videolan.television.ui.compose.utils.LocalMainContentFocusRequester
 import org.videolan.television.ui.compose.utils.fadingMarquee
 import org.videolan.television.viewmodel.MainActivityViewModel
-import org.videolan.tools.Settings
+import org.videolan.television.util.TvSettings
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.gui.dialogs.ConfirmDeleteDialog
 import org.videolan.vlc.gui.dialogs.SavePlaylistDialog
@@ -400,7 +400,7 @@ fun AudioCategoryScreenContent(
             var focusedIndex by remember { mutableIntStateOf(-1) }
 
             Box(modifier = Modifier.fillMaxSize()) {
-                val isPinned by Settings.audioPlayerPinned.observeAsState(false)
+                val isPinned by TvSettings.audioPlayerPinned.observeAsState(false)
                 val showAudioPlayer by PlaylistManager.showAudioPlayer.observeAsState(false)
                 val pinOffset by animateDpAsState(if (isPinned && showAudioPlayer) VlcTVTheme.dimens.miniPlayerWidth else 0.dp, label = "pinOffset")
 

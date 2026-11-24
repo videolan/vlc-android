@@ -112,7 +112,8 @@ import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.ui.compose.utils.LocalMainContentFocusRequester
 import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.ui.compose.utils.rememberAudioCoverBitmap
-import org.videolan.tools.KEY_AUDIO_PLAYER_PINNED
+import org.videolan.television.util.KEY_AUDIO_PLAYER_PINNED
+import org.videolan.television.util.TvSettings
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
 import org.videolan.vlc.media.MediaUtils
@@ -141,7 +142,7 @@ fun AudioPlayer(
     val progress = playlistModel.progress.observeAsState()
     val playerState = playlistModel.playerState.observeAsState()
     val currentMedia = PlaylistManager.currentPlayedMedia.observeAsState()
-    val isPinned = Settings.audioPlayerPinned.observeAsState(false)
+    val isPinned = TvSettings.audioPlayerPinned.observeAsState(false)
 
     AudioPlayer(
         modifier = modifier,
@@ -160,7 +161,7 @@ fun AudioPlayer(
         onNext = { playlistModel.next() },
         onTogglePlayPause = { playlistModel.togglePlayPause() },
         onPinToggled = { pinned ->
-            Settings.audioPlayerPinned.postValue(pinned)
+            TvSettings.audioPlayerPinned.postValue(pinned)
             Settings.getInstance(activity!!).putSingle(KEY_AUDIO_PLAYER_PINNED, pinned)
         },
         requestFocus = requestFocus,
