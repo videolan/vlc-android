@@ -49,6 +49,7 @@ import org.videolan.vlc.gui.dialogs.UPDATE_URL
 import org.videolan.vlc.gui.dialogs.UpdateDialog
 import org.videolan.vlc.reloadLibrary
 import org.videolan.vlc.util.AutoUpdate
+import org.videolan.vlc.util.Util
 
 
 @AndroidEntryPoint
@@ -56,6 +57,7 @@ class MainActivity : DefaultTvActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Util.checkCpuCompatibility(this)
         enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false

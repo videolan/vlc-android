@@ -7,7 +7,10 @@
                 android:name=".ui.MainActivity"
                 android:exported="false"
                 android:label="@string/app_name"
-                android:theme="@style/Theme.VLC" />
+                android:launchMode="singleTask"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
         <activity
                 android:name=".ui.MediaInfoActivity"
                 android:exported="false"
