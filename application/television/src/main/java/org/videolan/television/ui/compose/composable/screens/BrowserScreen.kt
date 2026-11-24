@@ -121,8 +121,14 @@ fun BrowserScreenContent(modifier: Modifier, viewModel: FileBrowserViewModel? = 
         currentItem = currentItem,
         segments = segments,
         onClose = { activity?.finish() },
-        onSegmentClick = { segment ->
-            viewModel?.setCurrentPathEntry(MediaWrapperImpl(segment.toUri()).apply { type = MediaWrapper.TYPE_DIR })
+        onSegmentClick = { index ->
+            when (index) {
+                // The first segment is the browser title: back to the storages, like the phone
+                0 -> activity?.finish()
+                // Already in this folder
+                segments.lastIndex -> {}
+                else -> viewModel?.setCurrentPathEntry(MediaWrapperImpl(segments[index].toUri()).apply { type = MediaWrapper.TYPE_DIR })
+            }
         },
         retrieveSafePath = { key ->
             activity?.let {
@@ -157,7 +163,7 @@ private fun BrowserScreenContent(
     currentItem: MediaLibraryItem?,
     segments: List<String>,
     onClose: () -> Unit,
-    onSegmentClick: (String) -> Unit,
+    onSegmentClick: (index: Int) -> Unit,
     retrieveSafePath: (String) -> String,
     browserList: @Composable () -> Unit
 ) {
@@ -201,7 +207,7 @@ private fun BrowserScreenContent(
                                     .clip(RoundedCornerShape(50))
                                     .background(if (focused) WhiteTransparent10 else Transparent)
                                     .clickable(
-                                        onClick = { onSegmentClick(segments[index]) },
+                                        onClick = { onSegmentClick(index) },
                                         indication = null,
                                         interactionSource = remember { MutableInteractionSource() }
                                     )
