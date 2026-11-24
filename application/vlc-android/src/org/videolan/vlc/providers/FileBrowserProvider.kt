@@ -24,6 +24,8 @@ import android.content.Context
 import android.hardware.usb.UsbDevice
 import androidx.core.net.toUri
 import androidx.lifecycle.Observer
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.util.AndroidUtil
@@ -55,6 +57,11 @@ open class FileBrowserProvider(
 
     init {
         fetch()
+        // The storages list follows the mounted and unmounted storages
+        if (url == null) ExternalMonitor.storageEvents.onEach {
+            browseRoot()
+            parseSubDirectories()
+        }.launchIn(this)
     }
 
     private lateinit var storageObserver : Observer<Boolean>

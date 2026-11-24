@@ -73,6 +73,7 @@ object ExternalMonitor : BroadcastReceiver(), DefaultLifecycleObserver, Coroutin
                     isNewForMl
                 }
                 if (isNew) notifyNewStorage(action)
+                storageChannel.tryEmit(action)
             }
             is MediaUnmounted -> {
                 delay(100L)
@@ -111,9 +112,11 @@ object ExternalMonitor : BroadcastReceiver(), DefaultLifecycleObserver, Coroutin
         }
     }
 
-    @OptIn(ObsoleteCoroutinesApi::class)
-    private val storageChannel = MutableSharedFlow<DeviceAction>()
-    @OptIn(ObsoleteCoroutinesApi::class)
+    // Buffered: without it, tryEmit fails as soon as there is a collector
+    private val storageChannel = MutableSharedFlow<DeviceAction>(extraBufferCapacity = 8)
+    /**
+     * Every storage mount and unmount, once the media library knows about it
+     */
     val storageEvents : Flow<DeviceAction>
         get() = storageChannel.asSharedFlow()
     private var storageObserver: WeakReference<Activity>? = null
@@ -160,7 +163,6 @@ object ExternalMonitor : BroadcastReceiver(), DefaultLifecycleObserver, Coroutin
     private fun notifyNewStorage(mediaMounted: MediaMounted) {
         val activity = storageObserver?.get() ?: return
         UiTools.newStorageDetected(activity, mediaMounted.path)
-        storageChannel.tryEmit(mediaMounted)
     }
 
     @Synchronized
