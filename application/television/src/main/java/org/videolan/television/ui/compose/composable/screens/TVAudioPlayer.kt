@@ -670,7 +670,14 @@ fun AudioPlayQueue(viewModel: PlaylistModel = viewModel(), mainViewModel: MainAc
                     columnHeight = it.size.height
                 }
         ) {
-            items(count = queue.size, key = { index -> "${queue[index].tag}" }) { index ->
+            // The same media can be queued several times, with the same tag: each occurrence needs its own key
+            val occurrences = HashMap<String?, Int>()
+            val keys = queue.map { media ->
+                val occurrence = (occurrences[media.tag] ?: 0) + 1
+                occurrences[media.tag] = occurrence
+                if (occurrence == 1) "${media.tag}" else "${media.tag}#$occurrence"
+            }
+            items(count = queue.size, key = { index -> keys[index] }) { index ->
                 Box(modifier = Modifier.animateItem()) {
                     AudioPlayerQueueItem(queue, index, viewModel, mainViewModel, focusRequester = if (index == viewModel.currentMediaPosition) currentItemFocusRequester else null) { from, to ->
                         if (columnHeight > 0) {
