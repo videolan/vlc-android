@@ -97,6 +97,7 @@ import org.videolan.medialibrary.interfaces.media.Genre
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.media.DummyItem
 import org.videolan.medialibrary.media.MediaLibraryItem
+import org.videolan.television.ui.compose.composable.components.openDetailsOnKey
 import org.videolan.medialibrary.stubs.StubArtist
 import org.videolan.medialibrary.stubs.StubGenre
 import org.videolan.resources.CATEGORY_SONGS
@@ -257,6 +258,7 @@ fun AudioItemCard(
                     shape = outerShape
                 )
                 .clip(outerShape)
+                .openDetailsOnKey(item)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = { expanded = true },
@@ -452,7 +454,7 @@ fun AudioItemList(
                 .border(if (itemHasFocus) 1.dp else 0.dp, WhiteTransparent10, shape)
                 .background(containerColor ?: MaterialTheme.colorScheme.surfaceVariant, shape)
                 .clip(shape)
-                .then(if (actionContent == null) Modifier.combinedClickable(
+                .then(if (actionContent == null) Modifier.openDetailsOnKey(item).combinedClickable(
                     onClick = onClick,
                     onLongClick = {
                         expanded = true
@@ -487,6 +489,7 @@ fun AudioItemList(
                             if (actionContent != null) Modifier
                                 .onFocusChanged { infoPartHasFocus = it.isFocused }
                                 .focusRequester(infoPartFocusRequester ?: remember { FocusRequester() })
+                                .openDetailsOnKey(item)
                                 .combinedClickable(
                                     onClick = onClick,
                                     onLongClick = { expanded = true },

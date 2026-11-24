@@ -90,6 +90,7 @@ import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.interfaces.media.VideoGroup
 import org.videolan.medialibrary.media.DummyItem
 import org.videolan.medialibrary.media.MediaLibraryItem
+import org.videolan.television.ui.compose.composable.components.openDetailsOnKey
 import org.videolan.television.R
 import org.videolan.television.ui.compose.composable.components.ItemOptions
 import org.videolan.television.ui.compose.theme.BlackTransparent50
@@ -180,6 +181,7 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
                     shape = outerShape
                 )
                 .clip(outerShape)
+                .openDetailsOnKey(video)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = {
@@ -388,6 +390,7 @@ fun VideoItemList(video: MediaLibraryItem, position: Int, entry: MediaListEntry,
             .onFocusChanged {
                 focused = it.isFocused
             }
+            .openDetailsOnKey(video)
             .combinedClickable(
                 onClick = {
                     onClick()

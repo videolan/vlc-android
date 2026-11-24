@@ -45,6 +45,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -52,6 +59,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.videolan.medialibrary.media.MediaLibraryItem
+import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.compose.theme.White
 import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.viewmodel.CtxClickListener
@@ -67,6 +75,26 @@ import org.videolan.vlc.util.MediaListEntry
  * State of the list containing the items, used to compute their context menu. Provided by the lists.
  */
 val LocalCtxMenuContext = compositionLocalOf { CtxMenuContext() }
+
+private val detailsItemTypes = setOf(
+    MediaLibraryItem.TYPE_MEDIA, MediaLibraryItem.TYPE_ARTIST, MediaLibraryItem.TYPE_ALBUM,
+    MediaLibraryItem.TYPE_GENRE, MediaLibraryItem.TYPE_PLAYLIST
+)
+
+/**
+ * The remote's Y and Play/Pause keys open the details of the focused [item], like the former TV browse screens.
+ * Items without details (not in the media library, other types) let the keys through.
+ */
+fun Modifier.openDetailsOnKey(item: MediaLibraryItem): Modifier = composed {
+    val context = LocalContext.current
+    onKeyEvent { event ->
+        if (event.key != Key.ButtonY && event.key != Key.MediaPlayPause) return@onKeyEvent false
+        if (item.id <= 0L || item.itemType !in detailsItemTypes) return@onKeyEvent false
+        // Consume the key down too so that the play/pause isn't handled by the activity
+        if (event.type == KeyEventType.KeyUp) MediaInfoActivity.start(context, item.id, item.itemType)
+        true
+    }
+}
 
 /**
  * Handles the context menu clicks of the [entry] lists while in the composition.
