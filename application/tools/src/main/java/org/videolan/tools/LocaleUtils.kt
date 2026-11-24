@@ -152,16 +152,6 @@ fun Context.getLocaleLanguages(): List<String> {
     return locales.map { it.language }
 }
 
-@Suppress("DEPRECATION")
-fun ContextWrapper.setSystemLocaleLegacy(locale: Locale) {
-    baseContext.resources.configuration.locale = locale
-}
-
-@TargetApi(Build.VERSION_CODES.N)
-fun ContextWrapper.setSystemLocale(locale: Locale) {
-    baseContext.resources.configuration.setLocale(locale)
-}
-
 fun Context.getContextWithLocale(appLocale: String?): Context {
     appLocale.takeIf { !it.isNullOrEmpty() }?.let {
         return ContextWrapper(this).wrap(it)
