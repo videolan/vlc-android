@@ -39,14 +39,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -77,11 +81,16 @@ import androidx.compose.ui.unit.sp
 import org.videolan.television.ui.compose.theme.Transparent
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.vlc.R
+import org.videolan.medialibrary.media.DummyItem
+import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.vlc.gui.helpers.AudioUtil
+import org.videolan.vlc.util.ThumbnailsProvider
 import org.videolan.vlc.util.fileReplacementMarker
 import org.videolan.vlc.util.folderReplacementMarker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.videolan.television.viewmodel.SnackbarContent
 import kotlin.math.abs
 
 
@@ -265,6 +274,45 @@ fun rememberAudioCoverBitmap(coverUrl: String?, size: Int): Bitmap? {
         value = coverUrl?.let { withContext(Dispatchers.IO) { AudioUtil.readCoverBitmap(Uri.decode(it), size) } }
     }
     return bitmap
+}
+
+/**
+ * Shows the snackbars sent through [org.videolan.television.viewmodel.MainActivityViewModel.showSnackbar]
+ * @param content the snackbar to show, or null
+ * @param onShown called once the snackbar is gone, to reset the content
+ * @return the state to give to the screen's [androidx.compose.material3.SnackbarHost]
+ */
+@Composable
+fun rememberVlcSnackbarHostState(content: SnackbarContent?, onShown: () -> Unit): SnackbarHostState {
+    val scope = rememberCoroutineScope()
+    val hostState = remember { SnackbarHostState() }
+    val currentOnShown by rememberUpdatedState(onShown)
+    LaunchedEffect(content) {
+        // Not shown in the effect itself: resetting the content mustn't cancel the snackbar
+        content?.let {
+            scope.launch {
+                hostState.showSnackbar(it.message, duration = it.duration)
+                currentOnShown()
+            }
+        }
+    }
+    return hostState
+}
+
+/**
+ * Loads the thumbnail of a media library item off the main thread
+ * @param item the item to load the thumbnail of. [DummyItem]s have no thumbnail
+ * @param width the thumbnail width
+ * @return the thumbnail, or null while loading or if the item has none.
+ * It's reset when the item changes, so a reused list item never shows the previous item's thumbnail
+ */
+@Composable
+fun rememberThumbnail(item: MediaLibraryItem, width: Int): Bitmap? {
+    val thumbnail = remember(item, width) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(thumbnail) {
+        if (item !is DummyItem) thumbnail.value = ThumbnailsProvider.obtainBitmap(item, width)
+    }
+    return thumbnail.value
 }
 
 

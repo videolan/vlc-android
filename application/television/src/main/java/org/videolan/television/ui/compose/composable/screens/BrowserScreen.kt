@@ -46,17 +46,14 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +70,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
-import kotlinx.coroutines.launch
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.medialibrary.media.MediaWrapperImpl
@@ -89,6 +85,7 @@ import org.videolan.television.ui.compose.theme.VlcTVTheme
 import org.videolan.television.ui.compose.theme.WhiteTransparent10
 import org.videolan.television.ui.compose.utils.LocalMainContentFocusRequester
 import org.videolan.television.ui.compose.utils.VlcPreview
+import org.videolan.television.ui.compose.utils.rememberVlcSnackbarHostState
 import org.videolan.television.viewmodel.FileBrowserViewModel
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.tools.Settings
@@ -102,18 +99,8 @@ import org.videolan.vlc.viewmodels.browser.PathOperationDelegate
 
 @Composable
 fun BrowserScreen(viewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
-    val scope = rememberCoroutineScope()
-
-    val snackbarHostState = remember { SnackbarHostState() }
     val snackbarContent by viewModel?.snackBarFlow?.collectAsState() ?: remember { mutableStateOf(null) }
-    LaunchedEffect(snackbarContent) {
-        snackbarContent?.let { snackbarContent ->
-            scope.launch {
-                snackbarHostState.showSnackbar(snackbarContent.message, duration = snackbarContent.duration)
-                viewModel?.showSnackbar(null)
-            }
-        }
-    }
+    val snackbarHostState = rememberVlcSnackbarHostState(snackbarContent) { viewModel?.showSnackbar(null) }
     Scaffold(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)

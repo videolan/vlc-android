@@ -64,7 +64,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -75,7 +74,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -99,7 +97,6 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import org.videolan.television.R
 import org.videolan.television.ui.SearchActivity
 import org.videolan.television.ui.compose.AudioDestination
@@ -122,6 +119,7 @@ import org.videolan.television.ui.compose.theme.WhiteTransparent10
 import org.videolan.television.ui.compose.theme.WhiteTransparent50
 import org.videolan.television.ui.compose.utils.LocalMainContentFocusRequester
 import org.videolan.television.ui.compose.utils.VlcPreview
+import org.videolan.television.ui.compose.utils.rememberVlcSnackbarHostState
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
 import org.videolan.tools.KEY_AUDIO_TAB
@@ -181,16 +179,7 @@ fun MainScreenContent(
     viewModel: MainActivityViewModel? = null
 ) {
     SplashScreen {
-        val scope = rememberCoroutineScope()
-        val snackbarHostState = remember { SnackbarHostState() }
-        LaunchedEffect(snackbarContent) {
-            snackbarContent?.let { snackbarContent ->
-                scope.launch {
-                    snackbarHostState.showSnackbar(snackbarContent.message, duration = snackbarContent.duration)
-                    onSnackbarDismissed()
-                }
-            }
-        }
+        val snackbarHostState = rememberVlcSnackbarHostState(snackbarContent, onSnackbarDismissed)
         Scaffold(
             snackbarHost = {
                 SnackbarHost(hostState = snackbarHostState)

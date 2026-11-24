@@ -72,12 +72,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -141,8 +139,6 @@ import kotlinx.coroutines.withContext
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
-import org.videolan.medialibrary.media.DummyItem
-import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.medialibrary.stubs.StubMediaWrapper
 import org.videolan.medialibrary.stubs.StubPlaylist
 import org.videolan.resources.VLCOptions
@@ -168,6 +164,8 @@ import org.videolan.television.ui.compose.theme.WhiteTransparent90
 import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.ui.compose.utils.fadingMarquee
 import org.videolan.television.ui.compose.utils.rememberAudioCoverBitmap
+import org.videolan.television.ui.compose.utils.rememberThumbnail
+import org.videolan.television.ui.compose.utils.rememberVlcSnackbarHostState
 import org.videolan.television.util.showParent
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.tools.KEY_AOUT
@@ -187,7 +185,6 @@ import org.videolan.vlc.gui.helpers.getTvIconRes
 import org.videolan.vlc.media.MediaUtils
 import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.util.TextUtils
-import org.videolan.vlc.util.ThumbnailsProvider
 import org.videolan.vlc.viewmodels.BookmarkModel
 import org.videolan.vlc.viewmodels.PlaybackProgress
 import org.videolan.vlc.viewmodels.PlayerState
@@ -223,17 +220,8 @@ fun TVAudioPlayer(
     // Registered before the bookmarks one: Back closes the bookmarks first
     BackHandler(enabled = editAudioQueue) { viewModel?.toggleEditAudioQueue() }
 
-    val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
     val snackbarContent by viewModel?.snackBarFlow?.collectAsState() ?: remember { mutableStateOf(null) }
-    LaunchedEffect(snackbarContent) {
-        snackbarContent?.let { snackbarContent ->
-            scope.launch {
-                snackbarHostState.showSnackbar(snackbarContent.message, duration = snackbarContent.duration)
-                viewModel?.showSnackbar(null)
-            }
-        }
-    }
+    val snackbarHostState = rememberVlcSnackbarHostState(snackbarContent) { viewModel?.showSnackbar(null) }
     Scaffold(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
@@ -700,9 +688,8 @@ fun AudioPlayQueue(viewModel: PlaylistModel = viewModel(), mainViewModel: MainAc
 @Composable
 fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel: PlaylistModel = viewModel(), mainViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel(), focusRequester: FocusRequester? = null, onMove: (Int, Int) -> Unit = { _, _ -> }) {
     var isFocused by remember { mutableStateOf(false) }
-    val coroutineScope = rememberCoroutineScope()
-    val mapBitmap: MutableState<Pair<MediaLibraryItem, Bitmap?>?> = remember { mutableStateOf(null) }
     val item = queue[index]
+    val thumbnail = rememberThumbnail(item, 320)
     val currentMedia = PlaylistManager.currentPlayedMedia.observeAsState()
     var expanded by remember { mutableStateOf(false) }
     val invalidation by viewModel.itemInvalidation.collectAsState()
@@ -750,10 +737,9 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
                 val isCurrent = currentMedia.value != null && viewModel.currentMediaPosition == index
                 run {
                     if (!isCurrent)
-                        if (mapBitmap.value?.second != null) {
-
+                        if (thumbnail != null) {
                             Image(
-                                bitmap = mapBitmap.value!!.second!!.asImageBitmap(),
+                                bitmap = thumbnail.asImageBitmap(),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
@@ -770,14 +756,6 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .padding(8.dp)
                             )
-                            LaunchedEffect(key1 = "") {
-                                coroutineScope.launch {
-                                    item.let {
-                                        if (item !is DummyItem)
-                                            mapBitmap.value = Pair(item, ThumbnailsProvider.obtainBitmap(item = item, 320))
-                                    }
-                                }
-                            }
                         }
                     else
                         Box(

@@ -25,7 +25,6 @@
 package org.videolan.television.ui.compose.composable.items
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -53,13 +52,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,7 +78,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import kotlinx.coroutines.launch
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.Folder
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -99,20 +94,18 @@ import org.videolan.television.ui.compose.theme.WhiteTransparent10
 import org.videolan.television.ui.compose.theme.WhiteTransparent50
 import org.videolan.television.ui.compose.theme.WhiteTransparent70
 import org.videolan.television.ui.compose.utils.VlcPreview
+import org.videolan.television.ui.compose.utils.rememberThumbnail
 import org.videolan.television.ui.compose.utils.fadingMarquee
 import org.videolan.television.util.FAVORITE_FLAG
 import org.videolan.vlc.util.MediaListEntry
-import org.videolan.vlc.util.ThumbnailsProvider
 import org.videolan.vlc.util.generateResolutionClass
 import org.videolan.vlc.util.getPresenceDescription
 
 @Composable
 fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, modifier: Modifier = Modifier, initialFocused: Boolean = false, onClick: () -> Unit) {
-    val mapBitmap: MutableState<Pair<MediaLibraryItem, Bitmap?>?> = remember { mutableStateOf(null) }
-    val coroutineScope = rememberCoroutineScope()
+    val thumbnail = rememberThumbnail(video, 480)
     var focused by remember { mutableStateOf(initialFocused) }
     val context = LocalContext.current
-    if (video != mapBitmap.value?.first) mapBitmap.value = null
     var expanded by remember { mutableStateOf(false) }
 
     val animDuration = 180
@@ -212,9 +205,9 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
                     .clip(thumbShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                if (mapBitmap.value?.second != null) {
+                if (thumbnail != null) {
                     Image(
-                        bitmap = mapBitmap.value!!.second!!.asImageBitmap(),
+                        bitmap = thumbnail.asImageBitmap(),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -228,12 +221,6 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
                             .padding(24.dp)
                             .fillMaxSize()
                     )
-                    LaunchedEffect(key1 = video) {
-                        coroutineScope.launch {
-                            if (video !is DummyItem)
-                                mapBitmap.value = Pair(video, ThumbnailsProvider.obtainBitmap(video, 480))
-                        }
-                    }
                 }
                 if (video is MediaWrapper && video.seen > 0) {
                     Box(
@@ -368,11 +355,9 @@ fun MediaLibraryItem.getVideoDescription(context: Context, inList: Boolean) = wh
 
 @Composable
 fun VideoItemList(video: MediaLibraryItem, position: Int, entry: MediaListEntry, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val mapBitmap: MutableState<Pair<MediaLibraryItem, Bitmap?>?> = remember { mutableStateOf(null) }
-    val coroutineScope = rememberCoroutineScope()
+    val thumbnail = rememberThumbnail(video, 480)
     var focused by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    if (video != mapBitmap.value?.first) mapBitmap.value = null
     var expanded by remember { mutableStateOf(false) }
 
     Row(
@@ -422,9 +407,9 @@ fun VideoItemList(video: MediaLibraryItem, position: Int, entry: MediaListEntry,
                     .fillMaxHeight()
                     .aspectRatio(16f / 9)
             ) {
-                if (mapBitmap.value?.second != null) {
+                if (thumbnail != null) {
                     Image(
-                        bitmap = mapBitmap.value!!.second!!.asImageBitmap(),
+                        bitmap = thumbnail.asImageBitmap(),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -440,12 +425,6 @@ fun VideoItemList(video: MediaLibraryItem, position: Int, entry: MediaListEntry,
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .aspectRatio(16f / 9)
                     )
-                    LaunchedEffect(key1 = video) {
-                        coroutineScope.launch {
-                            if (video !is DummyItem)
-                                mapBitmap.value = Pair(video, ThumbnailsProvider.obtainBitmap(video, 480))
-                        }
-                    }
                 }
                 if (video is MediaWrapper && video.seen > 0) {
                     Box(
