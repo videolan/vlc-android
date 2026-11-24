@@ -471,7 +471,7 @@ class SettingsViewModel @Inject constructor(
             }
             KEY_SUBTITLES_BACKGROUND, KEY_SUBTITLES_SHADOW, KEY_SUBTITLES_OUTLINE, KEY_ENABLE_FRAME_SKIP,
             KEY_SUBTITLES_AUTOLOAD, KEY_AUDIO_REPLAY_GAIN_ENABLE, KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION,
-            KEY_ENABLE_VERBOSE_MODE -> {
+            KEY_ENABLE_VERBOSE_MODE, KEY_SUBTITLES_BOLD, KEY_ENABLE_TIME_STRETCHING_AUDIO -> {
                 settings.edit { putBoolean(key, value) }
                 _settingsValues[key] = value
                 viewModelScope.launch { restartLibVLC() }
