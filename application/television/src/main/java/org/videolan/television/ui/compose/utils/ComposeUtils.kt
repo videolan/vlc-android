@@ -27,7 +27,6 @@ package org.videolan.television.ui.compose.utils
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
-import android.util.Log
 import android.view.ContextThemeWrapper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -56,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -114,7 +112,7 @@ val inlineContentMap = mapOf(
         Image(
             painter = painterResource(id = R.drawable.ic_emoji_folder),
             modifier = Modifier.fillMaxSize(),
-            contentDescription = ""
+            contentDescription = null
         )
     },
     fileReplacementMarker to InlineTextContent(
@@ -123,7 +121,7 @@ val inlineContentMap = mapOf(
         Image(
             painter = painterResource(id = R.drawable.ic_emoji_file),
             modifier = Modifier.fillMaxSize(),
-            contentDescription = ""
+            contentDescription = null
         )
     }
 )
@@ -205,21 +203,6 @@ fun VlcPreview(content: @Composable (Context) -> Unit) {
  * This is used to return focus to the main content when leaving the audio player.
  */
 val LocalMainContentFocusRequester = staticCompositionLocalOf { FocusRequester() }
-
-/**
- * Log the focus state of a [Modifier]
- *
- * @param name the name to be displayed in the logs
- */
-fun Modifier.logFocus(name: String): Modifier = this.onFocusChanged { state ->
-    if (state.isFocused) {
-        Log.d("FocusDebug", "✅ $name is now FOCUSED")
-    } else if (state.hasFocus) {
-        Log.d("FocusDebug", "🏠 $name HAS focus (one of its children is focused)")
-    } else {
-        Log.d("FocusDebug", "❌ $name LOST focus")
-    }
-}
 
 @Composable
 fun vlcBorder(focus: Boolean) = if (focus) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else BorderStroke(0.dp, Transparent)

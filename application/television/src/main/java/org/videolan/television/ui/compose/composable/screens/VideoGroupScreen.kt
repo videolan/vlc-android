@@ -91,9 +91,7 @@ fun VideoGroupScreenContent(modifier: Modifier, folder: Folder? = null, group : 
             val activity = LocalActivity.current
             LabeledIconButton(
                 label = stringResource(R.string.close),
-                vectorImage = Icons.AutoMirrored.Outlined.ArrowBack,
-                modifier =  Modifier
-//                    .focusRequester(focusRequester = focusRequester),
+                vectorImage = Icons.AutoMirrored.Outlined.ArrowBack
             ) {
                 activity?.finish()
             }

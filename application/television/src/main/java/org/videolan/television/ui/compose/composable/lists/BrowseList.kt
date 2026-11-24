@@ -25,7 +25,6 @@
 package org.videolan.television.ui.compose.composable.lists
 
 import android.app.Application
-import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
@@ -70,7 +69,6 @@ import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
 import org.videolan.tools.NetworkMonitor
-import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.gui.dialogs.SavePlaylistDialog
 import org.videolan.vlc.gui.helpers.UiTools.addToPlaylist
 import org.videolan.vlc.media.MediaUtils
@@ -127,9 +125,6 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
     val storages by browserModel.dataset.observeAsState()
     networkModel.dataset.convertToFlow()
     val networks = networkModel.dataset.datasetFlow.collectAsStateWithLifecycle()
-    networks.value.forEach {
-        if (BuildConfig.DEBUG) Log.d("NetworkDebug", "Network found: ${it.title} ${(it as MediaWrapper).uri}")
-    }
     // Servers that aren't discovered (FTP, SFTP, NFS...) can only be added manually
     val connection by NetworkMonitor.getInstance(context).connectionFlow.collectAsStateWithLifecycle()
     val addServerTitle = stringResource(R.string.server_add_title)

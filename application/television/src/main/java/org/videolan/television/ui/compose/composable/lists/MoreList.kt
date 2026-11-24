@@ -25,7 +25,6 @@
 package org.videolan.television.ui.compose.composable.lists
 
 import android.content.Intent
-import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
@@ -83,7 +82,6 @@ import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.MoreViewModel
 import org.videolan.television.viewmodel.SnackbarContent
 import org.videolan.tools.copy
-import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.gui.dialogs.RenameDialog
 import org.videolan.vlc.gui.dialogs.SavePlaylistDialog
 import org.videolan.vlc.gui.helpers.UiTools
@@ -247,7 +245,6 @@ fun MoreScreenContent(
             InvalidationComposable(streams) { invalidate ->
                 if (invalidateEntry == MediaListEntry.STREAMS) {
                     onInvalidate {
-                        if (BuildConfig.DEBUG) Log.d("MoreScreenContent", "Stream found: invalidate")
                         invalidate()
                     }
                     onRefreshDone()

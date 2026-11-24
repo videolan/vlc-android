@@ -234,17 +234,6 @@ fun MainContent(
     }
 }
 
-@Composable
-fun Tabs(modifier: Modifier = Modifier, viewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
-    Tabs(
-        modifier = modifier,
-        tabs = viewModel?.tabs ?: emptyList(),
-        videoTabs = viewModel?.videoTabs ?: emptyList(),
-        audioTabs = viewModel?.audioTabs ?: emptyList(),
-        viewModel = viewModel
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Tabs(

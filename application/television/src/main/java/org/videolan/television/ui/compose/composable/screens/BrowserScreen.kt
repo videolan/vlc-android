@@ -24,7 +24,6 @@
 
 package org.videolan.television.ui.compose.composable.screens
 
-import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
@@ -90,11 +89,9 @@ import org.videolan.television.viewmodel.FileBrowserViewModel
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.tools.Settings
 import org.videolan.vlc.media.PlaylistManager
-import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.gui.view.EmptyLoadingState
 import org.videolan.vlc.util.MediaListEntry
 import org.videolan.television.ui.compose.composable.lists.BrowserListContent
-import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.vlc.viewmodels.browser.PathOperationDelegate
 
 @Composable
@@ -125,7 +122,6 @@ fun BrowserScreenContent(modifier: Modifier, viewModel: FileBrowserViewModel? = 
         segments = segments,
         onClose = { activity?.finish() },
         onSegmentClick = { segment ->
-            if (BuildConfig.DEBUG) Log.d("BrowserScreen", "Segment is $segment")
             viewModel?.setCurrentPathEntry(MediaWrapperImpl(segment.toUri()).apply { type = MediaWrapper.TYPE_DIR })
         },
         retrieveSafePath = { key ->
@@ -173,10 +169,7 @@ private fun BrowserScreenContent(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LabeledIconButton(
                     label = stringResource(R.string.close),
-                    vectorImage = Icons.Default.Close,
-                    modifier = Modifier.onFocusChanged { 
-                        if (it.isFocused) Log.d("BrowserFocus", "CLOSE button received focus")
-                    }
+                    vectorImage = Icons.Default.Close
                 ) {
                     onClose()
                 }

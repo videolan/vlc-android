@@ -25,7 +25,6 @@
 package org.videolan.television.viewmodel
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,7 +39,6 @@ import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.media.DummyItem
 import org.videolan.medialibrary.media.MediaLibraryItem
-import org.videolan.resources.BuildConfig
 import org.videolan.resources.HEADER_ADD_STREAM
 import org.videolan.resources.util.getFromMl
 import org.videolan.vlc.R
@@ -50,7 +48,6 @@ import javax.inject.Inject
 import kotlin.collections.forEach
 import kotlin.collections.isNullOrEmpty
 
-private const val TAG = "VLC/MoreViewModel"
 
 @HiltViewModel
 class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app) {
@@ -72,7 +69,6 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
     suspend fun updateHistory() {
         if (historyLoaded) return
         historyLoaded = true
-        if (BuildConfig.DEBUG) Log.d(TAG, "updateHistory")
         setLoading(historyLoading, true)
         if (!Permissions.canReadStorage(getContext())) {
             showPermissionItem(history)
@@ -91,7 +87,6 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
     suspend fun updateStreams() {
         if (streamsLoaded) return
         streamsLoaded = true
-        if (BuildConfig.DEBUG) Log.d(TAG, "updateStreams")
         setLoading(streamsLoading, true)
         if (!Permissions.canReadStorage(getContext())) {
             showPermissionItem(streams)
@@ -100,9 +95,6 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
         getContext().getFromMl {
             history(Medialibrary.HISTORY_TYPE_NETWORK)
         }.let {
-            it?.forEach {
-                if (org.videolan.vlc.BuildConfig.DEBUG) Log.d(this::class.java.simpleName, "VM Stream found: ${it.title}")
-            }
             streams.value = mutableListOf<MediaLibraryItem>().apply {
                 add(DummyItem(HEADER_ADD_STREAM, getContext().getString(R.string.new_stream), ""))
                 addAll(it)

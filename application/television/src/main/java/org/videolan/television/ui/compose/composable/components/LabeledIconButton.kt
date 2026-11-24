@@ -64,7 +64,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.PopupPositionProvider
 import org.videolan.television.ui.compose.theme.VlcTVTheme
 
 /**
@@ -123,7 +122,6 @@ fun LabeledIconButton(
         },
         state = rememberTooltipState()
     ) {
-//        val interactionSource = remember { MutableInteractionSource() }
         val defaultRippleAlpha = RippleAlpha
         CompositionLocalProvider(
             LocalRippleConfiguration provides RippleConfiguration(

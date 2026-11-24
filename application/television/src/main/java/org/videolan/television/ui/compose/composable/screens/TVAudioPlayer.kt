@@ -140,7 +140,6 @@ import org.videolan.libvlc.MediaPlayer
 import org.videolan.medialibrary.Tools
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.stubs.StubMediaWrapper
-import org.videolan.medialibrary.stubs.StubPlaylist
 import org.videolan.resources.VLCOptions
 import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.TvUtil
@@ -305,7 +304,6 @@ fun TVAudioPlayer(
 @Composable
 fun Bookmarks(bookmarkModel: BookmarkModel = viewModel(), viewModel: PlaylistModel = viewModel()) {
     val context = LocalContext.current
-    val activity = LocalActivity.current
     val settings = remember { Settings.getInstance(context) }
     val showBookmarks = viewModel.showBookmarks.observeAsState()
     val bookmarkList = bookmarkModel.dataset.observeAsState()
@@ -429,7 +427,7 @@ fun Bookmarks(bookmarkModel: BookmarkModel = viewModel(), viewModel: PlaylistMod
                             bookmarkList.value?.forEach { bookmark ->
                                 Icon(
                                     painterResource(R.drawable.ic_bookmark_marker),
-                                    contentDescription = "",
+                                    contentDescription = null,
                                     tint = White,
                                     modifier = Modifier
                                         .offset(x = (bookmark.time.toFloat() * containerWidth / mediaLength.toFloat()).dp)
@@ -531,7 +529,7 @@ fun AudioCover(coverListener:(Bitmap?) -> Unit, viewModel: PlaylistModel = viewM
         } else {
             Image(
                 painterResource(R.drawable.ic_song_big),
-                contentDescription = "",
+                contentDescription = null,
                 modifier = Modifier
                     .size(200.dp)
                     .clip(RoundedCornerShape(12.dp))
@@ -711,7 +709,6 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
                     isFocused = it.hasFocus
                 }
                 .focusProperties {
-                    //canFocus = !showControls
                     onExit = {
                         if (requestedFocusDirection == FocusDirection.Right) {
                             itemFocusRequester.requestFocus()
@@ -728,7 +725,6 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
                 )
-                //.focusable(showControls)
                 .background(
                     color = if (isFocused && !showControls) WhiteTransparent10 else Transparent,
                     shape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
@@ -1269,9 +1265,6 @@ fun AudioProgressBar(progressCoordinates: (Float) -> Unit, viewModel: PlaylistMo
 fun TVAudioPlayerPreview() {
     VlcPreview { context ->
         org.videolan.medialibrary.MLContextTools.getInstance().setContext(context)
-        val playlist = StubPlaylist(
-            1L, "Sample Playlist", 5, 1800000L, 0, 5, 0, 0, false
-        )
         val tracks = (1..5).map {
             StubMediaWrapper(
                 it.toLong(), "file:///track$it.mp3", 0L, 0f, 300000L,
