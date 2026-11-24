@@ -38,7 +38,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -105,9 +105,10 @@ fun MoreScreen(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, viewModel: Mor
     val coroutineScope = rememberCoroutineScope()
     val activity = LocalActivity.current
     val isWorking by Medialibrary.getState().observeAsState(false)
-    LaunchedEffect(Unit) {
-        coroutineScope.launch { viewModel?.updateHistory() }
-        coroutineScope.launch { viewModel?.updateStreams() }
+    // Reloaded each time the screen comes back, as a playback done meanwhile changes the history
+    LifecycleResumeEffect(viewModel) {
+        viewModel?.refresh()
+        onPauseOrDispose { }
     }
 
     val history by viewModel?.history?.observeAsState() ?: remember { mutableStateOf(null) }

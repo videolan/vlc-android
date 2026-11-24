@@ -66,10 +66,21 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
     var streamsLoaded = false
     var deletingMedia: MediaWrapper? = null
 
+    /**
+     * Reloads the history and the streams, as a playback done meanwhile changes them
+     */
+    fun refresh() = viewModelScope.launch {
+        historyLoaded = false
+        streamsLoaded = false
+        launch { updateHistory() }
+        launch { updateStreams() }
+    }
+
     suspend fun updateHistory() {
         if (historyLoaded) return
         historyLoaded = true
-        setLoading(historyLoading, true)
+        // Only the first load shows the placeholders: a reload keeps the current items until the new ones are there
+        if (history.value == null) setLoading(historyLoading, true)
         if (!Permissions.canReadStorage(getContext())) {
             showPermissionItem(history)
             return
@@ -87,7 +98,7 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
     suspend fun updateStreams() {
         if (streamsLoaded) return
         streamsLoaded = true
-        setLoading(streamsLoading, true)
+        if (streams.value == null) setLoading(streamsLoading, true)
         if (!Permissions.canReadStorage(getContext())) {
             showPermissionItem(streams)
             return
