@@ -32,9 +32,9 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.util.Log
+import android.os.Bundle
 import android.widget.Toast
 import androidx.core.content.edit
-import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +55,11 @@ import org.videolan.vlc.gui.browser.KEY_PICKER_TYPE
 import org.videolan.vlc.gui.dialogs.ConfirmDeleteDialog
 import org.videolan.vlc.gui.dialogs.PermissionListDialog
 import org.videolan.vlc.gui.dialogs.RenameDialog
+import org.videolan.vlc.gui.dialogs.NEW_INSTALL
 import org.videolan.vlc.gui.dialogs.SleepTimerDialog
+import org.videolan.vlc.gui.dialogs.UPDATE_DATE
+import org.videolan.vlc.gui.dialogs.UPDATE_URL
+import org.videolan.vlc.gui.dialogs.UpdateDialog
 import org.videolan.vlc.gui.helpers.MedialibraryUtils
 import org.videolan.vlc.gui.helpers.hf.StoragePermissionsDelegate.Companion.getWritePermission
 import org.videolan.vlc.gui.preferences.search.PreferenceParser
@@ -106,8 +110,15 @@ class SettingsActionHandler @Inject constructor(
                     .setMessage(context.getString(R.string.install_nightly_alert))
                     .setPositiveButton(R.string.ok) { _, _ ->
                         scope.launch {
-                            AutoUpdate.checkUpdate((context as Activity).application, true) { url, _ ->
-                                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                            val activity = context as FragmentActivity
+                            AutoUpdate.checkUpdate(activity.application, true) { url, date ->
+                                UpdateDialog().apply {
+                                    arguments = Bundle().apply {
+                                        putString(UPDATE_URL, url)
+                                        putLong(UPDATE_DATE, date.time)
+                                        putBoolean(NEW_INSTALL, true)
+                                    }
+                                }.show(activity.supportFragmentManager, "fragment_update")
                             }
                         }
                     }
