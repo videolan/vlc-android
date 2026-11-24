@@ -46,6 +46,7 @@ import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.resources.AppContextProvider
 import org.videolan.resources.REMOTE_ACCESS_ONBOARDING
 import org.videolan.resources.VLCInstance
+import org.videolan.resources.util.restartRemoteAccess
 import org.videolan.resources.util.startRemoteAccess
 import org.videolan.resources.util.stopRemoteAccess
 import org.videolan.television.di.LocalizedContext
@@ -496,6 +497,11 @@ class SettingsViewModel @Inject constructor(
                 _settingsValues[key] = value
                 Settings.remoteAccessEnabled.postValue(value)
                 if (value) context.startRemoteAccess() else context.stopRemoteAccess()
+            }
+            REMOTE_ACCESS_NETWORK_BROWSER_CONTENT -> {
+                settings.edit { putBoolean(key, value) }
+                _settingsValues[key] = value
+                context.restartRemoteAccess()
             }
             KEY_SAFE_MODE -> {
                 settings.edit { putBoolean(key, value) }
