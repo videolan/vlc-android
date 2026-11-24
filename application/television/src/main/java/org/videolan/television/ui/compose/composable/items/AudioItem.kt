@@ -102,6 +102,7 @@ import org.videolan.medialibrary.stubs.StubArtist
 import org.videolan.medialibrary.stubs.StubGenre
 import org.videolan.resources.CATEGORY_SONGS
 import org.videolan.resources.HEADER_ADD_STREAM
+import org.videolan.resources.HEADER_SERVER
 import org.videolan.television.R
 import org.videolan.television.ui.compose.composable.components.ItemOptions
 import org.videolan.television.ui.compose.composable.components.MiniVisualizer
@@ -301,7 +302,7 @@ fun AudioItemCard(
                         Image(
                             painter = painterResource(id = getTvIconRes(item)),
                             contentDescription = null,
-                            colorFilter = ColorFilter.tint(if (item.itemType == MediaLibraryItem.TYPE_DUMMY && item.id == HEADER_ADD_STREAM) MaterialTheme.colorScheme.primary else WhiteTransparent70),
+                            colorFilter = ColorFilter.tint(if (item.itemType == MediaLibraryItem.TYPE_DUMMY && (item.id == HEADER_ADD_STREAM || item.id == HEADER_SERVER)) MaterialTheme.colorScheme.primary else WhiteTransparent70),
                             modifier = Modifier
                                 .padding(if (isRound) 12.dp else 24.dp)
                                 .fillMaxSize()

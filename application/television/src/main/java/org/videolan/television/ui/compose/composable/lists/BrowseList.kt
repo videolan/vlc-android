@@ -38,12 +38,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -54,7 +56,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.medialibrary.media.DummyItem
 import org.videolan.medialibrary.media.MediaLibraryItem
+import org.videolan.resources.HEADER_SERVER
 import org.videolan.television.R
 import org.videolan.television.ui.MediaInfoActivity
 import org.videolan.television.ui.TvUtil
@@ -65,6 +69,7 @@ import org.videolan.television.ui.compose.utils.TvContentLineBringIntoViewSpec
 import org.videolan.television.viewmodel.CtxMenuContext
 import org.videolan.television.viewmodel.MainActivityViewModel
 import org.videolan.television.viewmodel.SnackbarContent
+import org.videolan.tools.NetworkMonitor
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.gui.dialogs.SavePlaylistDialog
 import org.videolan.vlc.gui.helpers.UiTools.addToPlaylist
@@ -125,6 +130,11 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
     networks.value.forEach {
         if (BuildConfig.DEBUG) Log.d("NetworkDebug", "Network found: ${it.title} ${(it as MediaWrapper).uri}")
     }
+    // Servers that aren't discovered (FTP, SFTP, NFS...) can only be added manually
+    val connection by NetworkMonitor.getInstance(context).connectionFlow.collectAsState()
+    val addServerTitle = stringResource(R.string.server_add_title)
+    val addServerItem = remember(addServerTitle) { DummyItem(HEADER_SERVER, addServerTitle, null) }
+    val networkItems = if (connection.connected && !connection.mobile) networks.value + addServerItem else networks.value
 
     CtxClickListenerEffect(mainActivityViewModel, MediaListEntry.BROWSER) { item, position, ctxMenuItem ->
         val showSnackbar: (String) -> Unit = {
@@ -191,17 +201,17 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
                         descriptionUpdate = storagesModelDescriptionUpdates.value,
                         onItemClick = { onClick(storages!![it], it) })
                 }
-            if (!networks.value.isEmpty())
+            if (networkItems.isNotEmpty())
                 CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = true)) {
                     ContentLine(
-                        networks.value,
+                        networkItems,
                         MediaListEntry.BROWSER,
                         false,
                         R.string.network_browsing,
                         titleFocusable = false,
                         browserRoot = true,
                         spannableDescription = true,
-                        onItemClick = { index -> onClick(networks.value[index], index) })
+                        onItemClick = { index -> onClick(networkItems[index], index) })
                 }
         }
     }
