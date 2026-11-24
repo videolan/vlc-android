@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import dagger.hilt.android.AndroidEntryPoint
+import org.videolan.libvlc.Dialog
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.medialibrary.media.Storage
@@ -56,6 +57,7 @@ class BrowserActivity : DefaultTvActivity(), PathAdapterListener, IPathOperation
     lateinit var otgDevice:String
     lateinit var browserTitle:String
     private val networkSharesResult = ArrayList<MediaLibraryItem>()
+    private val viewModel: FileBrowserViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,7 +71,6 @@ class BrowserActivity : DefaultTvActivity(), PathAdapterListener, IPathOperation
         val storage = intent?.parcelable<MediaLibraryItem>(EXTRA_ITEM) ?: throw IllegalStateException("No storage provided")
 
         setContent {
-            val viewModel: FileBrowserViewModel by viewModels()
             viewModel.setCurrentPathEntry(storage)
             viewModel.addPrepareSegmentsListener { item, list ->
                 val uri = when {
@@ -80,11 +81,7 @@ class BrowserActivity : DefaultTvActivity(), PathAdapterListener, IPathOperation
                 list.addAll(prepareSegments(uri))
             }
             VlcTVTheme {
-                BackHandler {
-                    if (!viewModel.popBackStack()) {
-                        finish()
-                    }
-                }
+                BackHandler { goBack() }
                 // A surface container using the 'background' color from the theme
                 Surface(modifier = Modifier.fillMaxSize()) {
                     BrowserScreen()
@@ -115,6 +112,18 @@ class BrowserActivity : DefaultTvActivity(), PathAdapterListener, IPathOperation
         }
         if (showRoot()) list.add(0, browserTitle)
         return list
+    }
+
+    /**
+     * The folder can't be browsed without the credentials, or failed to load: leave it
+     */
+    override fun dialogCanceled(dialog: Dialog?) {
+        super.dialogCanceled(dialog)
+        if (dialog is Dialog.LoginDialog || dialog is Dialog.ErrorMessage) goBack()
+    }
+
+    private fun goBack() {
+        if (!viewModel.popBackStack()) finish()
     }
 
     override fun backTo(tag: String) { }

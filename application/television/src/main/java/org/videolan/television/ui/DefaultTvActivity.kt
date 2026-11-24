@@ -186,5 +186,7 @@ open class DefaultTvActivity : AppCompatActivity(), IDialogManager {
         startActivity(Intent(DialogActivity.KEY_DIALOG, null, this, DialogActivity::class.java))
     }
 
-    override fun dialogCanceled(dialog: Dialog?) { }
+    override fun dialogCanceled(dialog: Dialog?) {
+        if (dialog is Dialog.ErrorMessage) UiTools.snacker(this, "${dialog.title}: ${dialog.text}")
+    }
 }
