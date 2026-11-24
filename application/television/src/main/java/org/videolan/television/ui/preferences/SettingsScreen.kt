@@ -72,20 +72,6 @@ fun SettingsScreen(
 ) {
     val provider = viewModel as SettingsProvider
 
-    // Collect one-shot navigation events
-    LaunchedEffect(Unit) {
-        provider.navEvents.collect { event ->
-            when (event) {
-                is SettingsEvent.ScrollToAndFocus -> {
-                    // Find and select the category
-                    val categories = provider.categories.value
-                    val cat = categories.find { it.title == event.categoryTitle }
-                    cat?.let { provider.selectCategory(it) }
-                }
-            }
-        }
-    }
-
     CompositionLocalProvider(LocalSettingsProvider provides provider) {
         SettingsScreenContent()
     }

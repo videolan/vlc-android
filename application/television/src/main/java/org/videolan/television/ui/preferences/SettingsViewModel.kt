@@ -41,6 +41,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.videolan.medialibrary.Tools
@@ -92,16 +93,6 @@ class SettingsViewModel @Inject constructor(
     private val settings: SharedPreferences,
     private val actionHandler: SettingsActionHandler
 ) : AndroidViewModel(application), SettingsProvider {
-
-    /**
-     * Internal flow for navigation events.
-     */
-    private val _navEvents = MutableSharedFlow<SettingsEvent>()
-
-    /**
-     * Public flow for the UI to observe one-shot navigation events.
-     */
-    override val navEvents: SharedFlow<SettingsEvent> = _navEvents.asSharedFlow()
 
     /**
      * Internal flow containing all possible categories and their items.
@@ -161,63 +152,60 @@ class SettingsViewModel @Inject constructor(
 
     /**
      * Reactive search results based on the current query.
+     * Only the preferences shown in the TV settings are returned: the others can't be opened.
+     * Computed off the main thread as the first search parses all the preference files.
      */
     override val searchResults: StateFlow<List<PreferenceItem>> = _searchQuery
-        .combine(_allCategories) { query, _ ->
+        .combine(_categories) { query, categories ->
             if (query.length < 2) emptyList()
             else {
                 if (allPreferenceItems.isEmpty()) {
                     allPreferenceItems = PreferenceParser.parsePreferences(localizedContext)
                 }
+                val tvKeys = categories.flatMap { category -> category.items.map { it.key } }.toSet()
                 allPreferenceItems.filter {
-                    it.title.contains(query, ignoreCase = true) || 
-                    it.summary.contains(query, ignoreCase = true)
+                    it.key in tvKeys && (it.title.contains(query, ignoreCase = true) ||
+                    it.summary.contains(query, ignoreCase = true))
                 }
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     override fun setSearchQuery(query: String) {
         _searchQuery.value = query
     }
 
+    /**
+     * Opens the settings at [extraEndPoint]: a preference XML (its category), a category key,
+     * a preference key or a search result (its category, focusing the preference).
+     *
+     * The target is kept as state (selected category + [pendingFocusKey]) so that it's applied
+     * whenever the screen is composed.
+     */
     override fun init(extraEndPoint: Any?) {
         if (extraEndPoint == null) return
-        val allCategories = _allCategories.value
-        viewModelScope.launch {
-            when (extraEndPoint) {
-                is Int -> {
-                    val category = when (extraEndPoint) {
-                        R.xml.preferences_remote_access -> allCategories.find { it.title == R.string.remote_access }
-                        R.xml.preferences_video -> allCategories.find { it.title == R.string.video_prefs_category }
-                        R.xml.preferences_audio -> allCategories.find { it.title == R.string.audio_prefs_category }
-                        R.xml.preferences_subtitles -> allCategories.find { it.title == R.string.subtitles_prefs_category }
-                        R.xml.preferences_ui -> allCategories.find { it.title == R.string.interface_prefs_screen }
-                        else -> null
-                    }
-                    category?.let { 
-                        _pendingFocusKey.value = null
-                        _navEvents.emit(SettingsEvent.ScrollToAndFocus(it.title, null)) 
-                    }
-                }
-                is String -> {
-                    // If it's a string, it might be a preference key. 
-                    // We find the category containing this key.
-                    val category = allCategories.find { cat -> cat.items.any { it.key == extraEndPoint } }
-                    category?.let { 
-                        _pendingFocusKey.value = extraEndPoint
-                        _navEvents.emit(SettingsEvent.ScrollToAndFocus(it.title, extraEndPoint)) 
-                    }
-                }
-                is PreferenceItem -> {
-                    // Find the category containing this key.
-                    val targetCategory = allCategories.find { cat -> cat.items.any { it.key == extraEndPoint.key } }
-                    targetCategory?.let { category ->
-                        _pendingFocusKey.value = extraEndPoint.key
-                        _navEvents.emit(SettingsEvent.ScrollToAndFocus(category.title, extraEndPoint.key))
-                    }
-                }
-            }
+        val categories = _categories.value
+        val targetKey = when (extraEndPoint) {
+            is String -> extraEndPoint
+            is PreferenceItem -> extraEndPoint.key
+            else -> null
         }
+        val categoryTitle = when (extraEndPoint) {
+            R.xml.preferences_remote_access, "remote_access_category" -> R.string.remote_access
+            R.xml.preferences_video -> R.string.video_prefs_category
+            R.xml.preferences_audio -> R.string.audio_prefs_category
+            R.xml.preferences_subtitles -> R.string.subtitles_prefs_category
+            R.xml.preferences_ui -> R.string.interface_prefs_screen
+            else -> null
+        }
+        val category = categoryTitle?.let { title -> categories.find { it.title == title } }
+            ?: targetKey?.let { key -> categories.find { category -> category.items.any { it.key == key } } }
+            ?: return
+        // Only wait for a focus that can happen: the sidebar ignores the selections while a key is pending
+        val canFocus = category.items.any { it.key == targetKey && it !is SettingItem.Header && isEnabled(it) }
+        _pendingFocusKey.value = if (canFocus) targetKey else null
+        selectCategory(category)
     }
 
     override fun consumeFocusKey() {

@@ -174,6 +174,26 @@ class SettingsViewModelTest {
         
         val selected = viewModel.selectedCategory.value
         assertEquals(org.videolan.vlc.R.string.audio_prefs_category, selected?.title)
+        assertEquals("audio_preferred_language", viewModel.pendingFocusKey.value)
+    }
+
+    /**
+     * Verifies that deep-linking to a disabled preference selects its category without waiting
+     * for a focus that can't happen (it would block the sidebar).
+     */
+    @Test
+    fun whenInitWithDisabledPreference_noFocusIsPending() = runTest {
+        viewModel.setCategories(listOf(
+            SettingCategory(org.videolan.vlc.R.string.audio_prefs_category, listOf(
+                SettingItem.Toggle("parent", 0, defaultValue = false),
+                SettingItem.Toggle("dependent", 0, dependencyKey = "parent")
+            ), 0)
+        ))
+
+        viewModel.init("dependent")
+
+        assertEquals(org.videolan.vlc.R.string.audio_prefs_category, viewModel.selectedCategory.value?.title)
+        assertEquals(null, viewModel.pendingFocusKey.value)
     }
 
     /**
