@@ -52,7 +52,11 @@ class ColorPickerViewModel @Inject constructor() : ViewModel() {
     private val _initialColor = MutableStateFlow(Color.BLACK)
     val initialColor: StateFlow<Int> = _initialColor.asStateFlow()
 
+    /**
+     * Initializes the state once: a recreated activity keeps the current selection
+     */
     fun initState(title: String, previousColor: Int) {
+        if (_colors.value.isNotEmpty()) return
         _title.value = title
         _initialColor.value = previousColor
         val colorsAndSelection = generateColorsAndSelection(previousColor)

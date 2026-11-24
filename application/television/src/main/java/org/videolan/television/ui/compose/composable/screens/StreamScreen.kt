@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -66,10 +67,14 @@ fun StreamScreen(
 ) {
     val context = LocalContext.current
     val dataset by streamsModel.dataset.observeAsState(emptyList())
-    var urlText by remember { mutableStateOf("") }
-    var showClipboardHint by remember { mutableStateOf(false) }
+    var urlText by rememberSaveable { mutableStateOf("") }
+    var showClipboardHint by rememberSaveable { mutableStateOf(false) }
+    var clipboardChecked by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
+        // Only once: a restored screen keeps what the user typed
+        if (clipboardChecked) return@LaunchedEffect
+        clipboardChecked = true
         val clipBoardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val text = clipBoardManager?.primaryClip?.getItemAt(0)?.text?.toString()
         if (text.isValidUrl()) {

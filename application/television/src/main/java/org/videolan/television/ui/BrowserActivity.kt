@@ -69,9 +69,10 @@ class BrowserActivity : DefaultTvActivity(), PathAdapterListener, IPathOperation
             isAppearanceLightStatusBars = false
         }
         val storage = intent?.parcelable<MediaLibraryItem>(EXTRA_ITEM) ?: throw IllegalStateException("No storage provided")
+        // A recreated activity keeps the browsed folder and its back stack
+        if (viewModel.currentPathEntry.value == null) viewModel.setCurrentPathEntry(storage)
 
         setContent {
-            viewModel.setCurrentPathEntry(storage)
             viewModel.addPrepareSegmentsListener { item, list ->
                 val uri = when {
                     item is MediaWrapper -> item.uri

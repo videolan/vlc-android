@@ -48,6 +48,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -87,9 +88,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val pagerState = rememberPagerState(pageCount = { 3 })
 
     var permissionGranted by remember { mutableStateOf(canReadStorage(context)) }
-    var selectedLevel by remember { mutableStateOf(PermissionLevel.ALL) }
-    var hasDeniedPermission by remember { mutableStateOf(false) }
-    var waitingForPermission by remember { mutableStateOf(false) }
+    var selectedLevel by rememberSaveable { mutableStateOf(PermissionLevel.ALL) }
+    var hasDeniedPermission by rememberSaveable { mutableStateOf(false) }
+    var waitingForPermission by rememberSaveable { mutableStateOf(false) }
 
     // Re-check permission status when returning to the app
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
