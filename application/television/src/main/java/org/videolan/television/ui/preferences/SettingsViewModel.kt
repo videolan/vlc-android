@@ -59,6 +59,7 @@ import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.PinCodeActivity
 import org.videolan.vlc.gui.PinCodeReason
+import org.videolan.vlc.gui.dialogs.ConfirmPreferenceChangeDialog
 import org.videolan.vlc.gui.dialogs.FeatureFlagWarningDialog
 import org.videolan.vlc.gui.dialogs.FeatureTouchOnlyWarningDialog
 import org.videolan.vlc.gui.helpers.restartMediaPlayer
@@ -510,6 +511,58 @@ class SettingsViewModel @Inject constructor(
                 settings.edit { putBoolean(key, value) }
                 _settingsValues[key] = value
                 if (!value) Medialibrary.getInstance().clearHistory(Medialibrary.HISTORY_TYPE_GLOBAL)
+                else {
+                    // The resume settings can't be changed while the history is enabled: they are enabled
+                    settings.edit {
+                        putBoolean(AUDIO_RESUME_PLAYBACK, true)
+                        putBoolean(VIDEO_RESUME_PLAYBACK, true)
+                    }
+                    _settingsValues[AUDIO_RESUME_PLAYBACK] = true
+                    _settingsValues[VIDEO_RESUME_PLAYBACK] = true
+                }
+            }
+            AUDIO_RESUME_PLAYBACK -> {
+                if (!value) {
+                    // Disabling it loses the saved audio play queue: ask first
+                    (context as? FragmentActivity)?.let { activity ->
+                        val dialog = ConfirmPreferenceChangeDialog.newInstance(
+                            AUDIO_RESUME_PLAYBACK,
+                            activity.getString(R.string.audio_resume_playback_title),
+                            activity.getString(R.string.audio_resume_playback_warning)
+                        )
+                        dialog.setListener {
+                            settings.edit {
+                                putBoolean(key, false)
+                                remove(KEY_AUDIO_LAST_PLAYLIST)
+                                remove(KEY_MEDIA_LAST_PLAYLIST_RESUME)
+                                remove(KEY_CURRENT_AUDIO_RESUME_TITLE)
+                                remove(KEY_CURRENT_AUDIO_RESUME_ARTIST)
+                                remove(KEY_CURRENT_AUDIO_RESUME_THUMB)
+                                remove(KEY_CURRENT_AUDIO)
+                                remove(KEY_CURRENT_MEDIA)
+                                remove(KEY_CURRENT_MEDIA_RESUME)
+                            }
+                            _settingsValues[key] = false
+                            (context as? PreferencesActivity)?.setRestart()
+                            refreshCategories()
+                        }
+                        dialog.show(activity.supportFragmentManager, ConfirmPreferenceChangeDialog::class.simpleName)
+                    }
+                    return
+                }
+                settings.edit { putBoolean(key, true) }
+                _settingsValues[key] = true
+            }
+            VIDEO_RESUME_PLAYBACK -> {
+                settings.edit {
+                    putBoolean(key, value)
+                    remove(KEY_MEDIA_LAST_PLAYLIST)
+                    remove(KEY_MEDIA_LAST_PLAYLIST_RESUME)
+                    remove(KEY_CURRENT_MEDIA_RESUME)
+                    remove(KEY_CURRENT_MEDIA)
+                }
+                _settingsValues[key] = value
+                (context as? PreferencesActivity)?.setRestart()
             }
             KEY_AUDIO_SHOW_TRACK_NUMBERS -> {
                 Settings.audioShowTrackNumbers.postValue(value)
