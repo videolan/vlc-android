@@ -73,10 +73,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -146,7 +147,7 @@ fun AudioPlayer(
         modifier = modifier,
         visible = visible.value == true,
         isPinned = isPinned.value,
-        progress = progress.value,
+        progress = { progress.value },
         playerState = playerState.value,
         currentMedia = currentMedia.value,
         serviceCoverArt = playlistModel.service?.coverArt,
@@ -173,7 +174,7 @@ fun AudioPlayer(
     modifier: Modifier = Modifier,
     visible: Boolean,
     isPinned: Boolean = false,
-    progress: PlaybackProgress?,
+    progress: () -> PlaybackProgress?,
     playerState: PlayerState?,
     currentMedia: MediaWrapper?,
     serviceCoverArt: String?,
@@ -191,8 +192,6 @@ fun AudioPlayer(
     focusRequester: FocusRequester = remember { FocusRequester() }
 ) {
     val mainContentFocusRequester = LocalMainContentFocusRequester.current
-    var sliderPosition by remember { mutableFloatStateOf(0f) }
-    sliderPosition = ((progress?.time ?: 0).toFloat() / (progress?.length ?: 1)).coerceIn(0F, 1F)
     val playPauseFocusRequester = remember { FocusRequester() }
     var isFocused by remember { mutableStateOf(forceExpanded) }
 
@@ -218,9 +217,15 @@ fun AudioPlayer(
         cachedCoverArt = serviceCoverArt
         cachedTitle = serviceTitle
         cachedArtist = serviceArtist
-        cachedProgress = progress
         cachedPlayerState = playerState
     }
+    // The progress is copied outside of the composition and only read by the views showing it,
+    // so that a progress update doesn't recompose the whole player
+    val currentProgress by rememberUpdatedState(progress)
+    LaunchedEffect(visible) {
+        if (visible) snapshotFlow { currentProgress() }.collect { cachedProgress = it }
+    }
+    val progressProvider = remember { { cachedProgress } }
 
     val coverBitmap = rememberAudioCoverBitmap(cachedCoverArt, 512)
 
@@ -258,8 +263,7 @@ fun AudioPlayer(
                         AudioPlayerExpanded(
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedVisibilityScope = this@AnimatedContent,
-                            progress = cachedProgress,
-                            sliderPosition = sliderPosition,
+                            progress = progressProvider,
                             playerState = cachedPlayerState,
                             serviceTitle = cachedTitle,
                             serviceArtist = cachedArtist,
@@ -286,7 +290,7 @@ fun AudioPlayer(
                                     .padding(start = 32.dp)
                                     .focusProperties { right = mainContentFocusRequester },
                                 playerState = cachedPlayerState,
-                                sliderPosition = sliderPosition,
+                                progress = progressProvider,
                                 coverBitmap = coverBitmap
                             )
                         }
@@ -314,8 +318,7 @@ fun AudioPlayer(
 private fun AudioPlayerExpanded(
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
-    progress: PlaybackProgress?,
-    sliderPosition: Float,
+    progress: () -> PlaybackProgress?,
     playerState: PlayerState?,
     serviceTitle: String?,
     serviceArtist: String?,
@@ -494,27 +497,11 @@ private fun AudioPlayerExpanded(
                 }
                 Spacer(modifier = Modifier.weight(1F))
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-
-                Text(
-                    Tools.millisToString(progress?.time ?: 0),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.labelMedium
-                )
-                Spacer(modifier = Modifier.weight(1F))
-                Text(
-                    Tools.millisToString(progress?.length ?: 0),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
+            AudioPlayerTimes(progress)
             LinearProgressIndicator(
                 modifier = Modifier
                     .fillMaxWidth(),
-                progress = { sliderPosition },
+                progress = { progress().fraction() },
                 drawStopIndicator = {}
             )
             Row(
@@ -563,6 +550,32 @@ private fun AudioPlayerExpanded(
         }
 }
 
+/**
+ * Elapsed and total times, in their own scope as they change on every progress update
+ */
+@Composable
+private fun AudioPlayerTimes(progress: () -> PlaybackProgress?) {
+    val current = progress()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+    ) {
+        Text(
+            Tools.millisToString(current?.time ?: 0),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelMedium
+        )
+        Spacer(modifier = Modifier.weight(1F))
+        Text(
+            Tools.millisToString(current?.length ?: 0),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelMedium
+        )
+    }
+}
+
+private fun PlaybackProgress?.fraction() = if (this != null && length > 0) (time.toFloat() / length).coerceIn(0F, 1F) else 0F
+
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun AudioPlayerBadge(
@@ -570,7 +583,7 @@ private fun AudioPlayerBadge(
     animatedVisibilityScope: AnimatedVisibilityScope,
     modifier: Modifier = Modifier,
     playerState: PlayerState?,
-    sliderPosition: Float,
+    progress: () -> PlaybackProgress?,
     coverBitmap: Bitmap?
 ) {
     val isTransitionFinished = animatedVisibilityScope.transition.currentState == animatedVisibilityScope.transition.targetState
@@ -668,7 +681,7 @@ private fun AudioPlayerBadge(
                         drawArc(
                             color = primaryColor,
                             startAngle = -90f,
-                            sweepAngle = 360f * sliderPosition,
+                            sweepAngle = 360f * progress().fraction(),
                             useCenter = false,
                             style = Stroke(width = 3.dp.toPx())
                         )
@@ -692,7 +705,7 @@ private fun AudioPlayerBadgePreview() {
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedVisibilityScope = this,
                             playerState = PlayerState(playing = true, title = "Title", artist = "Artist"),
-                            sliderPosition = 0.7f,
+                            progress = { PlaybackProgress(time = 7000, length = 10000) },
                             coverBitmap = null
                         )
                     }
@@ -716,7 +729,7 @@ private fun AudioPlayerPreview() {
         Row(Modifier.fillMaxSize()) {
             AudioPlayer(
                 visible = true,
-                progress = PlaybackProgress(time = 10000, length = 30000),
+                progress = { PlaybackProgress(time = 10000, length = 30000) },
                 playerState = PlayerState(playing = true, title = "Title", artist = "Artist"),
                 currentMedia = media,
                 serviceCoverArt = null,
