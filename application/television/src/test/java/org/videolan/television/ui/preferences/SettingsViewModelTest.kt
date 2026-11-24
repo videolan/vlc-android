@@ -26,7 +26,6 @@ package org.videolan.television.ui.preferences
 
 import android.app.Application
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.res.Resources
 import io.mockk.*
 import kotlinx.coroutines.Dispatchers
@@ -58,8 +57,7 @@ class SettingsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val application: Application = mockk(relaxed = true)
     private val localizedContext: Context = mockk(relaxed = true)
-    private val settings: SharedPreferences = mockk(relaxed = true)
-    private val editor: SharedPreferences.Editor = mockk(relaxed = true)
+    private val settings = FakeSharedPreferences()
     private val resources: Resources = mockk(relaxed = true)
     private val actionHandler: SettingsActionHandler = mockk(relaxed = true)
 
@@ -89,11 +87,6 @@ class SettingsViewModelTest {
 
         every { localizedContext.resources } returns resources
         every { localizedContext.getString(any()) } returns "mock_string"
-        
-        every { settings.edit() } returns editor
-        every { editor.putBoolean(any(), any()) } returns editor
-        every { editor.putInt(any(), any()) } returns editor
-        every { editor.putString(any(), any()) } returns editor
         
         // Provide a predictable set of categories for testing
         every { SettingsFactory.createSettings(any()) } returns listOf(
@@ -184,54 +177,73 @@ class SettingsViewModelTest {
     }
 
     /**
-     * Verifies that updateBooleanSetting persists the value and triggers reactivity.
+     * Verifies that updateBooleanSetting persists the value and reads it back.
      */
     @Test
-    fun whenBooleanSettingIsUpdated_itIsPersistedAndReactive() = runTest {
-        val item = SettingItem.Toggle("test_key", 0)
-        
+    fun whenBooleanSettingIsUpdated_itIsPersisted() = runTest {
+        val item = SettingItem.Toggle("test_key", 0, defaultValue = false)
+
         viewModel.updateBooleanSetting(application, item, true)
-        
-        // Verify SharedPreferences
-        verify { editor.putBoolean("test_key", true) }
-        verify { editor.apply() }
-        
-        // Verify Reactivity
+
+        assertTrue(settings.getBoolean("test_key", false))
         assertTrue(viewModel.getBooleanValue(item))
     }
 
     /**
-     * Verifies that updateIntSetting persists the value and triggers reactivity.
+     * Verifies that updateIntSetting persists the value and reads it back.
      */
     @Test
-    fun whenIntSettingIsUpdated_itIsPersistedAndReactive() = runTest {
+    fun whenIntSettingIsUpdated_itIsPersisted() = runTest {
         val item = SettingItem.Slider("test_key", 0)
-        
+
         viewModel.updateIntSetting(item, 123)
-        
-        // Verify SharedPreferences
-        verify { editor.putInt("test_key", 123) }
-        verify { editor.apply() }
-        
-        // Verify Reactivity
+
+        assertEquals(123, settings.getInt("test_key", 0))
         assertEquals(123, viewModel.getIntValue(item))
     }
 
     /**
-     * Verifies that updateStringSetting persists the value and triggers reactivity.
+     * Verifies that updateStringSetting persists the value and reads it back.
      */
     @Test
-    fun whenStringSettingIsUpdated_itIsPersistedAndReactive() = runTest {
+    fun whenStringSettingIsUpdated_itIsPersisted() = runTest {
         val item = SettingItem.Options("test_key", 0)
-        
+
         viewModel.updateStringSetting(application, item, "test_value")
-        
-        // Verify SharedPreferences
-        verify { editor.putString("test_key", "test_value") }
-        verify { editor.apply() }
-        
-        // Verify Reactivity
+
+        assertEquals("test_value", settings.getString("test_key", null))
         assertEquals("test_value", viewModel.getStringValue(item))
+    }
+
+    /**
+     * Verifies that a preference written outside of the ViewModel (presets, dialogs) is read back,
+     * instead of a stale cached value.
+     */
+    @Test
+    fun whenPreferenceIsChangedElsewhere_newValueIsRead() = runTest {
+        val item = SettingItem.Toggle("test_key", 0, defaultValue = false)
+        viewModel.updateBooleanSetting(application, item, true)
+
+        settings.edit().putBoolean("test_key", false).apply()
+
+        assertEquals(false, viewModel.getBooleanValue(item))
+    }
+
+    /**
+     * Verifies that the visibility is refreshed when a preference changes outside of the ViewModel.
+     */
+    @Test
+    fun whenPreferenceIsChangedElsewhere_visibilityIsRefreshed() = runTest {
+        val dependentItem = SettingItem.Toggle("dependent", 0)
+        every { PreferenceVisibilityManager.isPreferenceVisible("dependent", any(), any()) } answers { settings.getBoolean("parent", false) }
+        viewModel.setCategories(listOf(
+            SettingCategory(org.videolan.vlc.R.string.general, listOf(SettingItem.Toggle("other", 0), dependentItem), 0)
+        ))
+        assertEquals(1, viewModel.categories.value[0].items.size)
+
+        settings.edit().putBoolean("parent", true).apply()
+
+        assertEquals(2, viewModel.categories.value[0].items.size)
     }
 
     /**

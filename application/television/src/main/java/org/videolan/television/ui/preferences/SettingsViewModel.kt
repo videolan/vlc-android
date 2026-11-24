@@ -32,7 +32,9 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
@@ -117,9 +119,18 @@ class SettingsViewModel @Inject constructor(
     override val categories: StateFlow<List<SettingCategory>> = _categories.asStateFlow()
 
     /**
-     * Internal state map to track settings values and trigger Compose recomposition.
+     * Incremented on every preference change, wherever it comes from (dialogs, presets, other screens).
+     * The [SharedPreferences] stay the single source of truth: the getters read this version through
+     * [readPrefs] so that Compose recomposes them when a preference changes.
      */
-    private val _settingsValues = mutableStateMapOf<String, Any?>()
+    private var prefsVersion by mutableIntStateOf(0)
+
+    // Kept in a field: SharedPreferences only keeps a weak reference to its listeners
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        prefsVersion++
+        // The visibility of some settings depends on other ones
+        refreshCategories()
+    }
 
     /**
      * Internal flow of the currently selected category.
@@ -221,6 +232,21 @@ class SettingsViewModel @Inject constructor(
         val populatedSettings = populateDynamicSettings(initialSettings)
         
         setCategories(populatedSettings)
+        settings.registerOnSharedPreferenceChangeListener(prefsListener)
+    }
+
+    override fun onCleared() {
+        settings.unregisterOnSharedPreferenceChangeListener(prefsListener)
+        super.onCleared()
+    }
+
+    /**
+     * Reads the preferences, registering a read of [prefsVersion] so that the Compose callers
+     * are recomposed when a preference changes.
+     */
+    private inline fun <T> readPrefs(read: SharedPreferences.() -> T): T {
+        if (prefsVersion < 0) error("Invalid preferences version")
+        return settings.read()
     }
 
     /**
@@ -416,7 +442,6 @@ class SettingsViewModel @Inject constructor(
                 (context as? FragmentActivity)?.let { activity ->
                     FeatureFlagWarningDialog.newInstance(flag) {
                         settings.edit { putBoolean(key, true) }
-                        _settingsValues[key] = true
                         refreshCategories()
                     }.show(activity.supportFragmentManager, FeatureFlagWarningDialog::class.simpleName)
                 }
@@ -432,7 +457,6 @@ class SettingsViewModel @Inject constructor(
                         val dialog = FeatureTouchOnlyWarningDialog.newInstance {
                             Settings.tvUI = false
                             settings.edit { putBoolean(PREF_TV_UI, false) }
-                            _settingsValues[PREF_TV_UI] = false
                             (context as? PreferencesActivity)?.setRestartApp()
                             refreshCategories()
                         }
@@ -442,80 +466,65 @@ class SettingsViewModel @Inject constructor(
                 }
                 Settings.tvUI = value
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 (context as? PreferencesActivity)?.setRestartApp()
             }
             KEY_INCOGNITO -> {
                 Settings.incognitoMode = value
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
             }
             TV_FOLDERS_FIRST -> {
                 Settings.tvFoldersFirst = value
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
             }
             BROWSER_SHOW_HIDDEN_FILES -> {
                 Settings.showHiddenFiles = value
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
             }
             SHOW_VIDEO_THUMBNAILS -> {
                 Settings.showVideoThumbs = value
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 (context as? PreferencesActivity)?.setRestart()
             }
             KEY_SHOW_HEADERS -> {
                 Settings.showHeaders = value
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 (context as? PreferencesActivity)?.setRestart()
             }
             KEY_SUBTITLES_BACKGROUND, KEY_SUBTITLES_SHADOW, KEY_SUBTITLES_OUTLINE, KEY_ENABLE_FRAME_SKIP,
             KEY_SUBTITLES_AUTOLOAD, KEY_AUDIO_REPLAY_GAIN_ENABLE, KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION,
             KEY_ENABLE_VERBOSE_MODE, KEY_SUBTITLES_BOLD, KEY_ENABLE_TIME_STRETCHING_AUDIO -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 viewModelScope.launch { restartLibVLC() }
             }
             KEY_QUICK_PLAY -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 if (!value) {
                     settings.edit { putBoolean(KEY_QUICK_PLAY_DEFAULT, false) }
-                    _settingsValues[KEY_QUICK_PLAY_DEFAULT] = false
                 }
             }
             KEY_PREFER_SMBV1 -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 viewModelScope.launch { VLCInstance.restart() }
             }
             KEY_ENABLE_REMOTE_ACCESS -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 Settings.remoteAccessEnabled.postValue(value)
                 if (value) context.startRemoteAccess() else context.stopRemoteAccess()
             }
             REMOTE_ACCESS_NETWORK_BROWSER_CONTENT -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 context.restartRemoteAccess()
             }
             KEY_SAFE_MODE -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 Settings.safeMode = value && getApplication<Application>().isPinCodeSet()
             }
             KEY_MEDIA_SEEN -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 (context as? PreferencesActivity)?.setRestart()
             }
             PLAYBACK_HISTORY -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
                 if (!value) Medialibrary.getInstance().clearHistory(Medialibrary.HISTORY_TYPE_GLOBAL)
                 else {
                     // The resume settings can't be changed while the history is enabled: they are enabled
@@ -523,8 +532,6 @@ class SettingsViewModel @Inject constructor(
                         putBoolean(AUDIO_RESUME_PLAYBACK, true)
                         putBoolean(VIDEO_RESUME_PLAYBACK, true)
                     }
-                    _settingsValues[AUDIO_RESUME_PLAYBACK] = true
-                    _settingsValues[VIDEO_RESUME_PLAYBACK] = true
                 }
             }
             AUDIO_RESUME_PLAYBACK -> {
@@ -548,7 +555,6 @@ class SettingsViewModel @Inject constructor(
                                 remove(KEY_CURRENT_MEDIA)
                                 remove(KEY_CURRENT_MEDIA_RESUME)
                             }
-                            _settingsValues[key] = false
                             (context as? PreferencesActivity)?.setRestart()
                             refreshCategories()
                         }
@@ -557,7 +563,6 @@ class SettingsViewModel @Inject constructor(
                     return
                 }
                 settings.edit { putBoolean(key, true) }
-                _settingsValues[key] = true
             }
             VIDEO_RESUME_PLAYBACK -> {
                 settings.edit {
@@ -567,17 +572,14 @@ class SettingsViewModel @Inject constructor(
                     remove(KEY_CURRENT_MEDIA_RESUME)
                     remove(KEY_CURRENT_MEDIA)
                 }
-                _settingsValues[key] = value
                 (context as? PreferencesActivity)?.setRestart()
             }
             KEY_AUDIO_SHOW_TRACK_NUMBERS -> {
                 Settings.audioShowTrackNumbers.postValue(value)
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
             }
             else -> {
                 settings.edit { putBoolean(key, value) }
-                _settingsValues[key] = value
             }
         }
 
@@ -591,7 +593,6 @@ class SettingsViewModel @Inject constructor(
     override fun updateIntSetting(item: SettingItem.Slider, value: Int) {
         val key = item.getEffectiveKey()
         settings.edit { putInt(key, value) }
-        _settingsValues[key] = value
 
         // Handle side effects
         when (item.key) {
@@ -620,7 +621,6 @@ class SettingsViewModel @Inject constructor(
     override fun updateStringSetSetting(item: SettingItem.MultiOptions, value: Set<String>) {
         val key = item.getEffectiveKey()
         settings.edit { putStringSet(key, value) }
-        _settingsValues[key] = value
         refreshCategories()
     }
 
@@ -643,21 +643,17 @@ class SettingsViewModel @Inject constructor(
             SettingType.INT -> {
                 val intValue = value.toIntOrNull() ?: 0
                 settings.edit { putInt(key, intValue) }
-                _settingsValues[key] = intValue
             }
             SettingType.LONG -> {
                 val longValue = value.toLongOrNull() ?: 0L
                 settings.edit { putLong(key, longValue) }
-                _settingsValues[key] = longValue
             }
             SettingType.BOOLEAN -> {
                 val boolValue = value.toBoolean()
                 settings.edit { putBoolean(key, boolValue) }
-                _settingsValues[key] = boolValue
             }
             else -> {
                 settings.edit { putString(key, value) }
-                _settingsValues[key] = value
             }
         }
 
@@ -677,7 +673,6 @@ class SettingsViewModel @Inject constructor(
                 // This audio output doesn't support the digital output
                 if (value == "2") {
                     settings.edit { putBoolean(KEY_AUDIO_DIGITAL_OUTPUT, false) }
-                    _settingsValues[KEY_AUDIO_DIGITAL_OUTPUT] = false
                 }
                 viewModelScope.launch { restartLibVLC() }
             }
@@ -697,7 +692,6 @@ class SettingsViewModel @Inject constructor(
                         Log.e("SettingsViewModel", "Invalid custom options", e)
                         Toast.makeText(context, R.string.custom_libvlc_options_invalid, Toast.LENGTH_LONG).show()
                         settings.edit { putString(key, "") }
-                        _settingsValues[key] = ""
                         refreshCategories()
                         restartLibVLC()
                     }
@@ -730,7 +724,6 @@ class SettingsViewModel @Inject constructor(
         } else {
             // Fallback if item not found in categories
             settings.edit { putInt(key, value) }
-            _settingsValues[key] = value
             viewModelScope.launch { restartLibVLC() }
             refreshCategories()
         }
@@ -745,7 +738,6 @@ class SettingsViewModel @Inject constructor(
     override fun updateColorSetting(item: SettingItem.Color, value: Int) {
         val key = item.getEffectiveKey()
         settings.edit { putInt(key, value) }
-        _settingsValues[key] = value
         viewModelScope.launch { restartLibVLC() }
         refreshCategories()
     }
@@ -813,7 +805,7 @@ class SettingsViewModel @Inject constructor(
      */
     fun getBooleanValue(key: String): Boolean {
         val defaultValue = defaultBooleanValues[key] ?: false
-        return (_settingsValues[key] as? Boolean) ?: settings.getBoolean(key, defaultValue)
+        return readPrefs { getBoolean(key, defaultValue) }
     }
 
     /**
@@ -836,7 +828,7 @@ class SettingsViewModel @Inject constructor(
      */
     override fun getIntValue(item: SettingItem.Slider): Int {
         val key = item.getEffectiveKey()
-        return (_settingsValues[key] as? Int) ?: settings.getInt(key, item.defaultValue)
+        return readPrefs { getInt(key, item.defaultValue) }
     }
 
     /**
@@ -848,7 +840,7 @@ class SettingsViewModel @Inject constructor(
     override fun getStringSetValue(item: SettingItem.MultiOptions): Set<String> {
         val key = item.getEffectiveKey()
         @Suppress("UNCHECKED_CAST")
-        return (_settingsValues[key] as? Set<String>) ?: settings.getStringSet(key, item.defaultValues) ?: emptySet()
+        return readPrefs { getStringSet(key, item.defaultValues) } ?: emptySet()
     }
 
     /**
@@ -859,7 +851,7 @@ class SettingsViewModel @Inject constructor(
      */
     override fun getBooleanValue(item: SettingItem.Toggle): Boolean {
         val key = item.getEffectiveKey()
-        return (_settingsValues[key] as? Boolean) ?: settings.getBoolean(key, item.defaultValue)
+        return readPrefs { getBoolean(key, item.defaultValue) }
     }
 
     /**
@@ -872,20 +864,19 @@ class SettingsViewModel @Inject constructor(
      */
     override fun getStringValue(item: SettingItem): String? {
         val key = item.getEffectiveKey()
-        val reactiveValue = _settingsValues[key]
-        reactiveValue?.let { return it.toString() }
-
         val defaultValue = when (item) {
             is SettingItem.Options -> item.defaultValue
             is SettingItem.Input -> item.defaultValue
             else -> null
         }
 
-        return when (item.type) {
-            SettingType.INT -> settings.getInt(key, defaultValue?.toIntOrNull() ?: 0).toString()
-            SettingType.LONG -> settings.getLong(key, defaultValue?.toLongOrNull() ?: 0L).toString()
-            SettingType.BOOLEAN -> settings.getBoolean(key, defaultValue?.toBoolean() ?: false).toString()
-            else -> settings.getString(key, defaultValue)
+        return readPrefs {
+            when (item.type) {
+                SettingType.INT -> getInt(key, defaultValue?.toIntOrNull() ?: 0).toString()
+                SettingType.LONG -> getLong(key, defaultValue?.toLongOrNull() ?: 0L).toString()
+                SettingType.BOOLEAN -> getBoolean(key, defaultValue?.toBoolean() ?: false).toString()
+                else -> getString(key, defaultValue)
+            }
         }
     }
 
@@ -897,7 +888,7 @@ class SettingsViewModel @Inject constructor(
      */
     override fun getColorValue(item: SettingItem.Color): Int {
         val key = item.getEffectiveKey()
-        return (_settingsValues[key] as? Int) ?: settings.getInt(key, item.defaultColor)
+        return readPrefs { getInt(key, item.defaultColor) }
     }
 
     /**
@@ -923,11 +914,11 @@ class SettingsViewModel @Inject constructor(
                 else localizedContext.getString(R.string.track_preference, value)
             }
             KEY_ACTION_SLEEP_TIMER -> {
-                val interval = (_settingsValues[SLEEP_TIMER_DEFAULT_INTERVAL] as? Long) ?: settings.getLong(SLEEP_TIMER_DEFAULT_INTERVAL, -1L)
+                val interval = readPrefs { getLong(SLEEP_TIMER_DEFAULT_INTERVAL, -1L) }
                 if (interval == -1L) localizedContext.getString(R.string.disabled)
                 else {
-                    val wait = (_settingsValues[SLEEP_TIMER_DEFAULT_WAIT] as? Boolean) ?: settings.getBoolean(SLEEP_TIMER_DEFAULT_WAIT, false)
-                    val reset = (_settingsValues[SLEEP_TIMER_DEFAULT_RESET_INTERACTION] as? Boolean) ?: settings.getBoolean(SLEEP_TIMER_DEFAULT_RESET_INTERACTION, false)
+                    val wait = readPrefs { getBoolean(SLEEP_TIMER_DEFAULT_WAIT, false) }
+                    val reset = readPrefs { getBoolean(SLEEP_TIMER_DEFAULT_RESET_INTERACTION, false) }
                     localizedContext.getString(R.string.default_sleep_timer_summary, Tools.millisToString(interval), wait.toString(), reset.toString())
                 }
             }
@@ -964,10 +955,6 @@ class SettingsViewModel @Inject constructor(
             scope = viewModelScope,
             item = item,
             onRefresh = {
-                // Trigger reactive refresh of sleep timer keys
-                _settingsValues[SLEEP_TIMER_DEFAULT_INTERVAL] = settings.getLong(SLEEP_TIMER_DEFAULT_INTERVAL, -1L)
-                _settingsValues[SLEEP_TIMER_DEFAULT_WAIT] = settings.getBoolean(SLEEP_TIMER_DEFAULT_WAIT, false)
-                _settingsValues[SLEEP_TIMER_DEFAULT_RESET_INTERACTION] = settings.getBoolean(SLEEP_TIMER_DEFAULT_RESET_INTERACTION, false)
                 refreshCategories()
             }
         )
