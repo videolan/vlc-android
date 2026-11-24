@@ -76,7 +76,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableFloatStateOf
@@ -212,7 +212,7 @@ fun TVAudioPlayer(
     var queueBackground by remember { mutableFloatStateOf(0F) }
     val density : Density = LocalDensity.current
     val dpValue = with(density){ queueBackground.toInt().toDp() }
-    val editAudioQueue by viewModel?.editAudioQueue?.collectAsState() ?: remember { mutableStateOf(false) }
+    val editAudioQueue by viewModel?.editAudioQueue?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val playQueueSize by animateFloatAsState(
         targetValue = if (editAudioQueue) 0.65f else 0.35f,
         label = "play_queue_size"
@@ -220,7 +220,7 @@ fun TVAudioPlayer(
     // Registered before the bookmarks one: Back closes the bookmarks first
     BackHandler(enabled = editAudioQueue) { viewModel?.toggleEditAudioQueue() }
 
-    val snackbarContent by viewModel?.snackBarFlow?.collectAsState() ?: remember { mutableStateOf(null) }
+    val snackbarContent by viewModel?.snackBarFlow?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val snackbarHostState = rememberVlcSnackbarHostState(snackbarContent) { viewModel?.showSnackbar(null) }
     Scaffold(
         snackbarHost = {
@@ -699,8 +699,8 @@ fun AudioPlayerQueueItem(queue: MutableList<MediaWrapper>, index: Int, viewModel
     val thumbnail = rememberThumbnail(item, 320)
     val currentMedia = PlaylistManager.currentPlayedMedia.observeAsState()
     var expanded by remember { mutableStateOf(false) }
-    val invalidation by viewModel.itemInvalidation.collectAsState()
-    val showControls by mainViewModel?.editAudioQueue?.collectAsState() ?: remember { mutableStateOf(false) }
+    val invalidation by viewModel.itemInvalidation.collectAsStateWithLifecycle()
+    val showControls by mainViewModel?.editAudioQueue?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     InvalidationComposable(invalidation?.takeIf { index in it.positions }?.version) {
         val localFocusRequester = remember { FocusRequester() }
         val itemFocusRequester = focusRequester ?: localFocusRequester
@@ -967,8 +967,8 @@ fun AudioJumpButton(forward: Boolean, viewModel: PlaylistModel) {
 @Composable
 fun AudioPlayerControls(progressCoordinates: (Float) -> Unit, viewModel: PlaylistModel = viewModel(), mainViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel(), onShowAudioControls: () -> Unit) {
     val playerState = viewModel.playerState.observeAsState()
-    val repeatType = PlaylistManager.repeating.collectAsState()
-    val shuffling = PlaylistManager.shuffling.collectAsState()
+    val repeatType = PlaylistManager.repeating.collectAsStateWithLifecycle()
+    val shuffling = PlaylistManager.shuffling.collectAsStateWithLifecycle()
 
 
     AudioProgressBar({ progressCoordinates(it) }, viewModel)
@@ -1059,7 +1059,7 @@ fun AudioPlayerControls(progressCoordinates: (Float) -> Unit, viewModel: Playlis
 fun AudioAdvancedOptions(viewModel: PlaylistModel = viewModel(), mainViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel(), onShowAudioControls: () -> Unit) {
     // Hoisted in the viewmodel so that the activity can open it from a key event
     var previewExpanded by remember { mutableStateOf(false) }
-    val expanded = mainViewModel?.showAudioOptions?.collectAsState()?.value ?: previewExpanded
+    val expanded = mainViewModel?.showAudioOptions?.collectAsStateWithLifecycle()?.value ?: previewExpanded
     val setExpanded: (Boolean) -> Unit = { show ->
         if (mainViewModel != null) mainViewModel.setShowAudioOptions(show) else previewExpanded = show
     }

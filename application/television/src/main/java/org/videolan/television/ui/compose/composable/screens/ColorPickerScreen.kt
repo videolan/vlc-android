@@ -34,7 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,11 +54,11 @@ fun ColorPickerScreen(
     onOk: (Int) -> Unit,
     onCancel: () -> Unit
 ) {
-    val colors by viewModel.colors.collectAsState()
-    val selectedHueIndex by viewModel.selectedHueIndex.collectAsState()
-    val selectedVariantIndex by viewModel.selectedVariantIndex.collectAsState()
-    val title by viewModel.title.collectAsState()
-    val initialColor by viewModel.initialColor.collectAsState()
+    val colors by viewModel.colors.collectAsStateWithLifecycle()
+    val selectedHueIndex by viewModel.selectedHueIndex.collectAsStateWithLifecycle()
+    val selectedVariantIndex by viewModel.selectedVariantIndex.collectAsStateWithLifecycle()
+    val title by viewModel.title.collectAsStateWithLifecycle()
+    val initialColor by viewModel.initialColor.collectAsStateWithLifecycle()
 
     ColorPickerContent(
         title = title,

@@ -49,7 +49,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +99,7 @@ import org.videolan.vlc.viewmodels.browser.PathOperationDelegate
 
 @Composable
 fun BrowserScreen(viewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
-    val snackbarContent by viewModel?.snackBarFlow?.collectAsState() ?: remember { mutableStateOf(null) }
+    val snackbarContent by viewModel?.snackBarFlow?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val snackbarHostState = rememberVlcSnackbarHostState(snackbarContent) { viewModel?.showSnackbar(null) }
     Scaffold(
         snackbarHost = {
@@ -116,7 +116,7 @@ fun BrowserScreen(viewModel: MainActivityViewModel? = if (LocalInspectionMode.cu
 
 @Composable
 fun BrowserScreenContent(modifier: Modifier, viewModel: FileBrowserViewModel? = if (LocalInspectionMode.current) null else hiltViewModel(), mainActivityViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
-    val currentItem by viewModel?.currentPathEntry?.collectAsState() ?: remember { mutableStateOf(null) }
+    val currentItem by viewModel?.currentPathEntry?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val segments = viewModel?.prepareSegments() ?: emptyList()
     val activity = LocalActivity.current as? BrowserActivity
     BrowserScreenContent(

@@ -47,7 +47,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
@@ -82,8 +82,8 @@ import org.videolan.vlc.util.MediaListEntry
 
 @Composable
 fun SearchScreen(viewModel: SearchViewModel, onVoiceSearchClick: () -> Unit) {
-    val query by viewModel.query.collectAsState()
-    val searchResult by viewModel.searchResult.collectAsState()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val searchResult by viewModel.searchResult.collectAsStateWithLifecycle()
 
     SearchScreen(
         query = query,

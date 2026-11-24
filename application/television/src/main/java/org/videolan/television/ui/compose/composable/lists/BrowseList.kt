@@ -36,7 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.livedata.observeAsState
@@ -126,12 +126,12 @@ fun BrowseList(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, mainActivityVi
     val favorites by favoritesModel.favorites.observeAsState()
     val storages by browserModel.dataset.observeAsState()
     networkModel.dataset.convertToFlow()
-    val networks = networkModel.dataset.datasetFlow.collectAsState()
+    val networks = networkModel.dataset.datasetFlow.collectAsStateWithLifecycle()
     networks.value.forEach {
         if (BuildConfig.DEBUG) Log.d("NetworkDebug", "Network found: ${it.title} ${(it as MediaWrapper).uri}")
     }
     // Servers that aren't discovered (FTP, SFTP, NFS...) can only be added manually
-    val connection by NetworkMonitor.getInstance(context).connectionFlow.collectAsState()
+    val connection by NetworkMonitor.getInstance(context).connectionFlow.collectAsStateWithLifecycle()
     val addServerTitle = stringResource(R.string.server_add_title)
     val addServerItem = remember(addServerTitle) { DummyItem(HEADER_SERVER, addServerTitle, null) }
     val networkItems = if (connection.connected && !connection.mobile) networks.value + addServerItem else networks.value

@@ -40,7 +40,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -113,10 +113,10 @@ fun MoreScreen(onFocusExit: () -> Unit, onFocusEnter: () -> Unit, viewModel: Mor
     }
 
     val history by viewModel?.history?.observeAsState() ?: remember { mutableStateOf(null) }
-    val streams by viewModel?.streamsFlow?.collectAsState() ?: remember { mutableStateOf(null) }
+    val streams by viewModel?.streamsFlow?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val historyLoading by viewModel?.historyLoading?.observeAsState() ?: remember { mutableStateOf(false) }
     val streamsLoading by viewModel?.streamsLoading?.observeAsState() ?: remember { mutableStateOf(false) }
-    val invalidateEntry by mainViewmodel?.invalidateMediaListEntry?.collectAsState() ?: remember { mutableStateOf(null) }
+    val invalidateEntry by mainViewmodel?.invalidateMediaListEntry?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
 
     val showSnackbar: (String) -> Unit = {
         mainViewmodel?.showSnackbar(SnackbarContent(it))

@@ -41,7 +41,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.livedata.observeAsState
@@ -137,7 +137,7 @@ import java.util.LinkedList
 @Composable
 fun BrowserList(modifier: Modifier = Modifier, mainActivityViewModel: MainActivityViewModel? = null, fileBrowserViewModel: FileBrowserViewModel? = null) {
     val fileVM = fileBrowserViewModel ?: if (LocalInspectionMode.current) viewModel() else hiltViewModel()
-    val root by fileVM.currentPathEntry.collectAsState()
+    val root by fileVM.currentPathEntry.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalCtxMenuContext provides CtxMenuContext(isRoot = (root as? MediaWrapper)?.uri.toString().isEmpty())) {
         BrowserListContent(modifier, mainActivityViewModel, fileVM)
     }
@@ -148,7 +148,7 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
     val mainVM = mainActivityViewModel ?: if (LocalInspectionMode.current) viewModel() else hiltViewModel()
 
     val context = LocalContext.current
-    val root = fileVM.currentPathEntry.collectAsState()
+    val root = fileVM.currentPathEntry.collectAsStateWithLifecycle()
     var isFavorite by remember(root.value) { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
@@ -176,7 +176,7 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
             key = path
         )
         browserModel.dataset.convertToFlow()
-        val items by browserModel.dataset.datasetFlow.collectAsState()
+        val items by browserModel.dataset.datasetFlow.collectAsStateWithLifecycle()
         val loading by browserModel.loading.observeAsState(false)
         val isWorking by Medialibrary.getState().observeAsState(false)
         val descriptionUpdates by browserModel.provider.descriptionUpdate.observeAsState()
@@ -289,7 +289,7 @@ private fun BrowserListContent(modifier: Modifier, mainActivityViewModel: MainAc
 
             }
         }
-        val displaySettingsChange by mainVM.currentDisplaySettingsChange.collectAsState()
+        val displaySettingsChange by mainVM.currentDisplaySettingsChange.collectAsStateWithLifecycle()
         val ctxMenuContext = LocalCtxMenuContext.current.copy(browserProvider = browserModel.provider)
         InvalidationComposable(displaySettingsChange) { invalidate ->
             CompositionLocalProvider(LocalCtxMenuContext provides ctxMenuContext) {
@@ -357,7 +357,7 @@ internal fun BrowserListContent(
     onClick: (MediaLibraryItem, Int, String) -> Unit,
     onSidePanelAction: (MediaListSidePanelListenerKey, Any) -> Unit
 ) {
-    val initialFocusedItem by fileBrowserViewModel?.focusToRestore?.collectAsState() ?: remember { mutableStateOf("") }
+    val initialFocusedItem by fileBrowserViewModel?.focusToRestore?.collectAsStateWithLifecycle() ?: remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
     
@@ -495,7 +495,7 @@ internal fun BrowserListContent(
                     }
                 }
             }
-            val showTabs by mainActivityViewModel?.showTabs?.collectAsState() ?: remember { mutableStateOf(false) }
+            val showTabs by mainActivityViewModel?.showTabs?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
             MediaListSidePanel(
                 content = MediaListSidePanelContent(
                     show = !showTabs,

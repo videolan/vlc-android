@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -143,8 +144,8 @@ fun SettingsSidebar(
     detailFocusRequester: FocusRequester? = null
 ) {
     val provider = LocalSettingsProvider.current
-    val categories by provider.categories.collectAsState()
-    val selectedCategory by provider.selectedCategory.collectAsState()
+    val categories by provider.categories.collectAsStateWithLifecycle()
+    val selectedCategory by provider.selectedCategory.collectAsStateWithLifecycle()
 
     val listState = rememberLazyListState()
     var initialFocusDone by remember { mutableStateOf(false) }
@@ -220,10 +221,10 @@ fun SettingsDetail(
     sidebarRecallFocusRequester: FocusRequester? = null
 ) {
     val provider = LocalSettingsProvider.current
-    val category by provider.selectedCategory.collectAsState()
-    val searchQuery by provider.searchQuery.collectAsState()
-    val searchResults by provider.searchResults.collectAsState()
-    val pendingFocusKey by provider.pendingFocusKey.collectAsState()
+    val category by provider.selectedCategory.collectAsStateWithLifecycle()
+    val searchQuery by provider.searchQuery.collectAsStateWithLifecycle()
+    val searchResults by provider.searchResults.collectAsStateWithLifecycle()
+    val pendingFocusKey by provider.pendingFocusKey.collectAsStateWithLifecycle()
 
     var detailPaneHasFocus by remember { mutableStateOf(false) }
 

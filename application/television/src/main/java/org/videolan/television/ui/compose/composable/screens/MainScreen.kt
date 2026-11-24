@@ -69,7 +69,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -131,8 +131,8 @@ import org.videolan.vlc.util.FileUtils
 
 @Composable
 fun MainScreen(viewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
-    val snackbarContent by viewModel?.snackBarFlow?.collectAsState() ?: remember { mutableStateOf(null) }
-    val newStorageDetected by viewModel?.newStorageDetected?.collectAsState() ?: remember { mutableStateOf(null) }
+    val snackbarContent by viewModel?.snackBarFlow?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
+    val newStorageDetected by viewModel?.newStorageDetected?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
 
     if (newStorageDetected != null) {
         // Reflection and a system service call: done once per storage, not on every recomposition

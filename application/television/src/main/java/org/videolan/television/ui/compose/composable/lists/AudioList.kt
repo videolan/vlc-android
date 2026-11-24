@@ -38,7 +38,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -149,8 +149,8 @@ fun AudioListScreen(subDestination: AudioDestination, onFocusExit: () -> Unit, o
 
 @Composable
 fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, onFocusEnter: () -> Unit = {}, mainActivityViewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
-    val displaySettingsChange by mainActivityViewModel?.currentDisplaySettingsChange?.collectAsState() ?: remember { mutableStateOf(null) }
-    val invalidateEntry by mainActivityViewModel?.invalidateMediaListEntry?.collectAsState() ?: remember { mutableStateOf(null) }
+    val displaySettingsChange by mainActivityViewModel?.currentDisplaySettingsChange?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
+    val invalidateEntry by mainActivityViewModel?.invalidateMediaListEntry?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isWorking by Medialibrary.getState().observeAsState(false)
     val coroutineScope = rememberCoroutineScope()
     InvalidationComposable(displaySettingsChange) { invalidate ->
@@ -406,7 +406,7 @@ fun MediaList(entry: MediaListEntry, index: Int, onFocusExit: () -> Unit = {}, o
                             )
                         }
                     }
-                val showTabs by mainActivityViewModel?.showTabs?.collectAsState() ?: remember { mutableStateOf(false) }
+                val showTabs by mainActivityViewModel?.showTabs?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
                 MediaListSidePanel(
                     content = MediaListSidePanelContent(
                         show = !showTabs,

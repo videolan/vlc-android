@@ -37,7 +37,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -162,7 +162,7 @@ private fun VideoListContent(modifier: Modifier, folder: Folder?, group: VideoGr
     val settings = Settings.getInstance(activity!!)
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
-    val displaySettingsChange by mainActivityViewModel?.currentDisplaySettingsChange?.collectAsState() ?: remember { mutableStateOf(null) }
+    val displaySettingsChange by mainActivityViewModel?.currentDisplaySettingsChange?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isWorking by Medialibrary.getState().observeAsState(false)
     val castAsAudio = PlaybackService.renderer.value != null && settings.getBoolean(KEY_CASTING_AUDIO_ONLY, false)
     val coroutineScope = rememberCoroutineScope()
@@ -359,7 +359,7 @@ private fun VideoListContent(modifier: Modifier, folder: Folder?, group: VideoGr
                             VideoItemList(video,  position, entry, modifier = modifier, onClick = { onClick(video, position) })
                         }
                     }
-                val showTabs by mainActivityViewModel?.showTabs?.collectAsState() ?: remember { mutableStateOf(false) }
+                val showTabs by mainActivityViewModel?.showTabs?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
                 MediaListSidePanel(
                     content = MediaListSidePanelContent(
                         show = !showTabs,
