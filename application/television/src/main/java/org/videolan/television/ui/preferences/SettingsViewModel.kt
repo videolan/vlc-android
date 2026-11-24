@@ -606,12 +606,20 @@ class SettingsViewModel @Inject constructor(
         when (item.key) {
             KEY_PREFERRED_RESOLUTION, KEY_AUDIO_PREFERRED_LANGUAGE,
             KEY_SUBTITLE_PREFERRED_LANGUAGE, KEY_SUBTITLE_TEXT_ENCODING,
-            KEY_SUBTITLES_SIZE, KEY_AOUT, KEY_OPENGL, KEY_DEBLOCKING,
+            KEY_SUBTITLES_SIZE, KEY_OPENGL, KEY_DEBLOCKING,
             KEY_AUDIO_REPLAY_GAIN_MODE, KEY_AUDIO_REPLAY_GAIN_PREAMP, KEY_AUDIO_REPLAY_GAIN_DEFAULT,
             KEY_HARDWARE_ACCELERATION, KEY_SUBTITLES_OUTLINE_SIZE,
             KEY_SUBTITLES_COLOR_OPACITY, KEY_SUBTITLES_BACKGROUND_COLOR_OPACITY,
             KEY_SUBTITLES_SHADOW_COLOR_OPACITY, KEY_SUBTITLES_OUTLINE_COLOR_OPACITY,
             "network_caching", DAV1D_THREAD_NUMBER, HTTP_USER_AGENT -> {
+                viewModelScope.launch { restartLibVLC() }
+            }
+            KEY_AOUT -> {
+                // This audio output doesn't support the digital output
+                if (value == "2") {
+                    settings.edit { putBoolean(KEY_AUDIO_DIGITAL_OUTPUT, false) }
+                    _settingsValues[KEY_AUDIO_DIGITAL_OUTPUT] = false
+                }
                 viewModelScope.launch { restartLibVLC() }
             }
             KEY_ACTION_SUBTITLES_PRESETS -> applySubtitlePreset(value)

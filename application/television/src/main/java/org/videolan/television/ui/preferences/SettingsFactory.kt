@@ -204,7 +204,8 @@ object SettingsFactory {
         items = listOf(
             SettingItem.Toggle(
                 key = KEY_AUDIO_DIGITAL_OUTPUT,
-                title = R.string.audio_digital_title
+                title = R.string.audio_digital_title,
+                defaultValue = false
             ),
             SettingItem.Options(
                 key = KEY_AUDIO_PREFERRED_LANGUAGE,
