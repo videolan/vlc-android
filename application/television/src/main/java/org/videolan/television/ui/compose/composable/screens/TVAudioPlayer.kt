@@ -29,6 +29,7 @@ import android.net.Uri
 import android.support.v4.media.session.PlaybackStateCompat
 import android.text.format.DateFormat
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
@@ -90,6 +91,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -132,6 +134,7 @@ import org.videolan.tools.KEY_AUDIO_SHOW_BOOKMARK_MARKERS
 import org.videolan.tools.KEY_AUDIO_SHOW_CHAPTER_BUTTONS
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -217,6 +220,8 @@ fun TVAudioPlayer(
         targetValue = if (editAudioQueue) 0.65f else 0.35f,
         label = "play_queue_size"
     )
+    // Registered before the bookmarks one: Back closes the bookmarks first
+    BackHandler(enabled = editAudioQueue) { viewModel?.toggleEditAudioQueue() }
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -329,6 +334,9 @@ fun Bookmarks(bookmarkModel: BookmarkModel = viewModel(), viewModel: PlaylistMod
     }
 
     if (showBookmarks.value == true) {
+        BackHandler { viewModel.showBookmarks.value = false }
+        val closeFocusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { closeFocusRequester.requestFocus() }
         Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(
                 modifier = Modifier
@@ -351,7 +359,9 @@ fun Bookmarks(bookmarkModel: BookmarkModel = viewModel(), viewModel: PlaylistMod
                         onClick = {
                             viewModel.showBookmarks.value = false
                         },
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .focusRequester(closeFocusRequester),
                     )
                     Text(stringResource(R.string.bookmarks), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     LabeledIconButton(
@@ -649,11 +659,15 @@ fun AudioPlayQueue(viewModel: PlaylistModel = viewModel(), mainViewModel: MainAc
     val density = LocalDensity.current
     val itemHeightPx = with(density) { 64.dp.toPx() }
 
+    var initialScrollDone by remember { mutableStateOf(false) }
     LaunchedEffect(currentMedia.value) {
+        // The queue has no height before its first layout: wait for it instead of skipping the scroll
+        val height = snapshotFlow { columnHeight }.first { it > 0 }
         val position = viewModel.currentMediaPosition
-        if (position != -1 && columnHeight > 0) {
-            listState.animateScrollToItem(position, -((columnHeight / 2) - (itemHeightPx / 2)).toInt())
-        }
+        if (position == -1) return@LaunchedEffect
+        val offset = -((height / 2) - (itemHeightPx / 2)).toInt()
+        if (initialScrollDone) listState.animateScrollToItem(position, offset) else listState.scrollToItem(position, offset)
+        initialScrollDone = true
     }
 
     queue.value?.let { queue ->
