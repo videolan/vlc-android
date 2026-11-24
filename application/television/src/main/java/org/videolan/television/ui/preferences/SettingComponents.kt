@@ -95,6 +95,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -807,7 +810,11 @@ fun InputDialog(
     onDismiss: () -> Unit,
     onValueConfirmed: (String) -> Unit
 ) {
-    var text by remember { mutableStateOf(currentValue) }
+    // The current value is selected: typing replaces it
+    val selectAll = TextRange(0, currentValue.length)
+    var textValue by remember { mutableStateOf(TextFieldValue(currentValue, selectAll)) }
+    // The keyboard moves the cursor to the end when it connects: keep the selection until the user acts
+    var keepSelection by remember { mutableStateOf(true) }
     val okButtonFocusRequester = remember { FocusRequester() }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -828,13 +835,41 @@ fun InputDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
+                val confirm = {
+                    onValueConfirmed(textValue.text)
+                    onDismiss()
+                }
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
+                    value = textValue,
+                    onValueChange = { newValue ->
+                        val cursorMovedToEnd = newValue.text == textValue.text && newValue.selection == TextRange(newValue.text.length)
+                        if (keepSelection && cursorMovedToEnd) {
+                            textValue = newValue.copy(selection = selectAll)
+                        } else {
+                            keepSelection = false
+                            textValue = newValue
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .focusProperties { down = okButtonFocusRequester },
+                        .focusProperties { down = okButtonFocusRequester }
+                        // Hardware keyboards / remotes with an Enter key
+                        .onPreviewKeyEvent {
+                            if (it.type == KeyEventType.KeyUp && (it.key == Key.Enter || it.key == Key.NumPadEnter)) {
+                                confirm()
+                                true
+                            } else false
+                        },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = when (item.inputKind) {
+                            InputKind.NUMBER -> KeyboardType.Number
+                            InputKind.SIGNED_DECIMAL -> KeyboardType.Decimal
+                            InputKind.TEXT -> KeyboardType.Text
+                        },
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { confirm() }),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline
@@ -854,10 +889,7 @@ fun InputDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     VlcDialogButton(
                         text = stringResource(id = R.string.ok),
-                        onClick = {
-                            onValueConfirmed(text)
-                            onDismiss()
-                        },
+                        onClick = confirm,
                         isPrimary = true,
                         focusRequester = okButtonFocusRequester
                     )

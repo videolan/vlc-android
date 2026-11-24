@@ -46,6 +46,13 @@ enum class SliderValueDisplay {
 }
 
 /**
+ * Kind of value typed in a [SettingItem.Input], to show the matching keyboard.
+ */
+enum class InputKind {
+    TEXT, NUMBER, SIGNED_DECIMAL
+}
+
+/**
  * Represents the data type of a setting value in storage.
  */
 enum class SettingType {
@@ -211,6 +218,7 @@ sealed class SettingItem(
      * @param dependencyKey The key of the preference this item depends on.
      * @param disableIfDependencyIsSet Whether to disable if dependency is true.
      * @property defaultValue The default string value if none is stored.
+     * @property inputKind The kind of value typed, used to show the matching keyboard.
      */
     class Input(
         key: String,
@@ -221,7 +229,8 @@ sealed class SettingItem(
         storageKey: String? = null,
         dependencyKey: String? = null,
         disableIfDependencyIsSet: Boolean = false,
-        val defaultValue: String? = ""
+        val defaultValue: String? = "",
+        val inputKind: InputKind = if (type == SettingType.INT || type == SettingType.LONG) InputKind.NUMBER else InputKind.TEXT
     ) : SettingItem(key, title, summary, icon, type, storageKey, dependencyKey = dependencyKey, disableIfDependencyIsSet = disableIfDependencyIsSet)
 
     /**

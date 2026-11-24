@@ -242,14 +242,16 @@ object SettingsFactory {
                 title = R.string.replaygain_preamp,
                 summary = R.string.replaygain_preamp_summary,
                 defaultValue = "0.0",
-                dependencyKey = KEY_AUDIO_REPLAY_GAIN_ENABLE
+                dependencyKey = KEY_AUDIO_REPLAY_GAIN_ENABLE,
+                inputKind = InputKind.SIGNED_DECIMAL
             ),
             SettingItem.Input(
                 key = KEY_AUDIO_REPLAY_GAIN_DEFAULT,
                 title = R.string.replaygain_default,
                 summary = R.string.replaygain_default_summary,
                 defaultValue = "-7.0",
-                dependencyKey = KEY_AUDIO_REPLAY_GAIN_ENABLE
+                dependencyKey = KEY_AUDIO_REPLAY_GAIN_ENABLE,
+                inputKind = InputKind.SIGNED_DECIMAL
             ),
             SettingItem.Toggle(
                 key = KEY_AUDIO_REPLAY_GAIN_PEAK_PROTECTION,
@@ -784,7 +786,8 @@ object SettingsFactory {
             SettingItem.Input(
                 key = DAV1D_THREAD_NUMBER,
                 title = R.string.dav1d_thread_number,
-                defaultValue = ""
+                defaultValue = "",
+                inputKind = InputKind.NUMBER
             ),
             SettingItem.Toggle(
                 key = KEY_QUICK_PLAY,
