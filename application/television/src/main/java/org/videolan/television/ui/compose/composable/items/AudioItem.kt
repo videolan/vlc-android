@@ -369,6 +369,7 @@ fun AudioItemCard(
                     if (annotatedDescription.isNotEmpty()) {
                         Text(
                             text = annotatedDescription,
+                            inlineContent = if (spannableDescription) inlineContentMap else emptyMap(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelSmall,
