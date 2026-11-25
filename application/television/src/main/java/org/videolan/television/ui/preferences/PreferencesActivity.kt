@@ -26,6 +26,7 @@ package org.videolan.television.ui.preferences
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.core.net.toUri
@@ -85,6 +86,7 @@ class PreferencesActivity : DefaultTvActivity() {
         }
         
         when (requestCode) {
+            REQUEST_CODE_PIN_MODIFY -> Toast.makeText(this, R.string.pin_code_modified, Toast.LENGTH_LONG).show()
             REQUEST_CODE_COLOR_SUBTITLES -> data?.let { viewModel.updateColorSetting(KEY_SUBTITLES_COLOR, it.getIntExtra(COLOR_PICKER_SELECTED_COLOR, 0)) }
             REQUEST_CODE_COLOR_BACKGROUND -> data?.let { viewModel.updateColorSetting(KEY_SUBTITLES_BACKGROUND_COLOR, it.getIntExtra(COLOR_PICKER_SELECTED_COLOR, 0)) }
             REQUEST_CODE_COLOR_SHADOW -> data?.let { viewModel.updateColorSetting(KEY_SUBTITLES_SHADOW_COLOR, it.getIntExtra(COLOR_PICKER_SELECTED_COLOR, 0)) }
