@@ -41,6 +41,8 @@ import org.videolan.medialibrary.media.DummyItem
 import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.resources.HEADER_ADD_STREAM
 import org.videolan.resources.util.getFromMl
+import org.videolan.tools.PLAYBACK_HISTORY
+import org.videolan.tools.Settings
 import org.videolan.vlc.R
 import org.videolan.vlc.media.getAll
 import org.videolan.vlc.util.Permissions
@@ -81,6 +83,12 @@ class MoreViewModel @Inject constructor(app: Application) : TvMediaViewModel(app
         historyLoaded = true
         // Only the first load shows the placeholders: a reload keeps the current items until the new ones are there
         if (history.value == null) setLoading(historyLoading, true)
+        // Playback history disabled: no history row, like master's TV
+        if (!Settings.getInstance(getContext()).getBoolean(PLAYBACK_HISTORY, true)) {
+            history.value = emptyList()
+            setLoading(historyLoading, false)
+            return
+        }
         if (!Permissions.canReadStorage(getContext())) {
             showPermissionItem(history)
             return
