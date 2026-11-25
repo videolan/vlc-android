@@ -624,6 +624,10 @@ class SettingsViewModel @Inject constructor(
             val clamped = clampNetworkCaching(context, value)
             if (clamped != value) return updateStringSetting(context, item, clamped)
         }
+        if (item.key == DAV1D_THREAD_NUMBER) {
+            val threads = sanitizeDav1dThreads(context, value)
+            if (threads != value) return updateStringSetting(context, item, threads)
+        }
         val key = item.getEffectiveKey()
 
         // Handle specialized storage types based on SettingType
@@ -698,6 +702,19 @@ class SettingsViewModel @Inject constructor(
         val clamped = parsed?.coerceIn(0, 60000) ?: 0
         if (parsed != clamped) Toast.makeText(context, R.string.network_caching_popup, Toast.LENGTH_SHORT).show()
         return clamped.toString()
+    }
+
+    /**
+     * Keeps the dav1d thread number empty (automatic) or a positive integer, warning the user and
+     * resetting it otherwise.
+     */
+    private fun sanitizeDav1dThreads(context: Context, value: String): String {
+        val threads = value.trim()
+        if (threads.isEmpty()) return threads
+        val valid = threads.all { it in '0'..'9' } && (threads.toIntOrNull() ?: 0) >= 1
+        if (valid) return threads
+        Toast.makeText(context, R.string.dav1d_thread_number_invalid, Toast.LENGTH_SHORT).show()
+        return ""
     }
 
     /**
