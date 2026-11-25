@@ -666,7 +666,12 @@ class SettingsViewModel @Inject constructor(
             KEY_HARDWARE_ACCELERATION, KEY_SUBTITLES_OUTLINE_SIZE,
             KEY_SUBTITLES_COLOR_OPACITY, KEY_SUBTITLES_BACKGROUND_COLOR_OPACITY,
             KEY_SUBTITLES_SHADOW_COLOR_OPACITY, KEY_SUBTITLES_OUTLINE_COLOR_OPACITY,
-            "network_caching", DAV1D_THREAD_NUMBER, HTTP_USER_AGENT -> {
+            DAV1D_THREAD_NUMBER, HTTP_USER_AGENT -> {
+                viewModelScope.launch { restartLibVLC() }
+            }
+            "network_caching" -> {
+                // Also keep the text value shown by the phone settings, like the old preference screens
+                settings.edit { putString("network_caching", value) }
                 viewModelScope.launch { restartLibVLC() }
             }
             KEY_AOUT -> {
