@@ -106,7 +106,13 @@ class VerticalSeekBar : Slider {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        val wasFromUser = fromUser
         fromUser = false
+        // Like a touch release: the listeners save the new value
+        if (wasFromUser && isEnabled && (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_UP)) {
+            listener?.onStopTrackingTouch(this)
+            return true
+        }
         return super.onKeyUp(keyCode, event)
     }
 
