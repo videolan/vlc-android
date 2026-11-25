@@ -303,8 +303,8 @@ class PlaybackController(
             settings.getString(HTTP_USER_AGENT, null)?.let {
                 media.addOption(":http-user-agent=$it")
             }
-            val dav1dThreadNumber = settings.getString(DAV1D_THREAD_NUMBER, "") ?: ""
-            if (dav1dThreadNumber.isNotEmpty() && dav1dThreadNumber.toInt() >= 1) {
+            val dav1dThreadNumber = settings.getString(DAV1D_THREAD_NUMBER, "")?.toIntOrNull() ?: 0
+            if (dav1dThreadNumber >= 1) {
                 media.addOption(":dav1d-thread-frames=$dav1dThreadNumber")
             }
             media.addOption(":start-time=${start / 1000L}")
