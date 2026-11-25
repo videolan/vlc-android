@@ -25,9 +25,11 @@
 package org.videolan.television.ui.preferences
 
 import android.content.Context
+import android.os.Build
 import android.graphics.Color
 import org.videolan.tools.*
 import org.videolan.vlc.R
+import org.videolan.vlc.isVLC4
 import org.videolan.vlc.util.FeatureFlag
 
 /**
@@ -36,6 +38,11 @@ import org.videolan.vlc.util.FeatureFlag
  * This class decouples the declarative structure of settings from the state management logic.
  */
 object SettingsFactory {
+
+    /**
+     * AAudio is only offered with VLC 4 on API 28+ (same as the phone settings).
+     */
+    private val completeAouts get() = isVLC4() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
     /**
      * Returns the full list of setting categories and their items.
@@ -765,8 +772,8 @@ object SettingsFactory {
                 key = KEY_AOUT,
                 title = R.string.aout,
                 summary = R.string.aout_summary,
-                entries = context.resources.getStringArray(R.array.aouts).toList(),
-                entryValues = context.resources.getStringArray(R.array.aouts_values).toList(),
+                entries = context.resources.getStringArray(if (completeAouts) R.array.aouts_complete else R.array.aouts).toList(),
+                entryValues = context.resources.getStringArray(if (completeAouts) R.array.aouts_complete_values else R.array.aouts_values).toList(),
                 defaultValue = "0"
             ),
             SettingItem.Options(
