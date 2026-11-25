@@ -85,6 +85,8 @@ import org.videolan.vlc.gui.helpers.AudioUtil
 import org.videolan.vlc.util.ThumbnailsProvider
 import org.videolan.vlc.util.fileReplacementMarker
 import org.videolan.vlc.util.folderReplacementMarker
+import org.videolan.vlc.util.missingReplacementMarker
+import org.videolan.vlc.util.presentReplacementMarker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -120,6 +122,31 @@ val inlineContentMap = mapOf(
     ) {
         Image(
             painter = painterResource(id = R.drawable.ic_emoji_file),
+            modifier = Modifier.fillMaxSize(),
+            contentDescription = null
+        )
+    }
+)
+
+/**
+ * Icons of the video group presence description ([org.videolan.vlc.util.getPresenceDescription]).
+ * Its markers are the same strings as the folder / file ones: use with [getDescriptionAnnotated].
+ */
+val presenceInlineContentMap = mapOf(
+    presentReplacementMarker to InlineTextContent(
+        Placeholder(12.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_emoji_media_present),
+            modifier = Modifier.fillMaxSize(),
+            contentDescription = null
+        )
+    },
+    missingReplacementMarker to InlineTextContent(
+        Placeholder(12.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_emoji_media_absent),
             modifier = Modifier.fillMaxSize(),
             contentDescription = null
         )

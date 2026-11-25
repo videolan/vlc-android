@@ -73,6 +73,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -96,6 +97,8 @@ import org.videolan.television.ui.compose.theme.WhiteTransparent70
 import org.videolan.television.ui.compose.utils.VlcPreview
 import org.videolan.television.ui.compose.utils.rememberThumbnail
 import org.videolan.television.ui.compose.utils.fadingMarquee
+import org.videolan.television.ui.compose.utils.getDescriptionAnnotated
+import org.videolan.television.ui.compose.utils.presenceInlineContentMap
 import org.videolan.television.util.FAVORITE_FLAG
 import org.videolan.vlc.util.MediaListEntry
 import org.videolan.vlc.util.generateResolutionClass
@@ -297,7 +300,8 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
                     val descriptionText = video.getVideoDescription(context, false) ?: ""
                     if (descriptionText.isNotEmpty()) {
                         Text(
-                            descriptionText,
+                            video.annotatedVideoDescription(descriptionText),
+                            inlineContent = presenceInlineContentMap,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodySmall,
@@ -322,6 +326,13 @@ fun VideoItem(video: MediaLibraryItem, entry: MediaListEntry, position: Int, mod
         }
     }
 }
+
+/**
+ * Video groups with missing media describe their presence with markers ([getPresenceDescription]):
+ * turn them into the present / missing icons of [presenceInlineContentMap], like the phone.
+ */
+private fun MediaLibraryItem.annotatedVideoDescription(description: String) =
+    if (this is VideoGroup) description.getDescriptionAnnotated() else AnnotatedString(description)
 
 fun MediaLibraryItem.getVideoDescription(context: Context, inList: Boolean) = when (this) {
     is Folder -> {
@@ -479,7 +490,8 @@ fun VideoItemList(video: MediaLibraryItem, position: Int, entry: MediaListEntry,
             )
 
             Text(
-                video.getVideoDescription(context, true) ?: "",
+                video.annotatedVideoDescription(video.getVideoDescription(context, true) ?: ""),
+                inlineContent = presenceInlineContentMap,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall,
