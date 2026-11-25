@@ -65,6 +65,11 @@
                 android:theme="@style/Theme.VLC"
                 tools:ignore="LockedOrientationActivity" />
         <activity
+                android:name=".ui.EqualizerActivity"
+                android:screenOrientation="landscape"
+                android:theme="@style/Theme.VLC"
+                tools:ignore="LockedOrientationActivity" />
+        <activity
                 android:name=".ui.AboutActivity"
                 android:screenOrientation="landscape"
                 android:theme="@style/Theme.VLC.Black"
