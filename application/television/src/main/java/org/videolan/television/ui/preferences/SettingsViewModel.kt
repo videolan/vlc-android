@@ -72,6 +72,7 @@ import org.videolan.vlc.gui.preferences.search.PreferenceItem
 import org.videolan.vlc.gui.preferences.search.PreferenceParser
 import org.videolan.vlc.util.FeatureFlagManager
 import org.videolan.vlc.util.LocaleUtil
+import org.videolan.vlc.util.TextUtils
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
@@ -928,6 +929,12 @@ class SettingsViewModel @Inject constructor(
                 val value = getStringValue(item)
                 if (value.isNullOrEmpty()) localizedContext.getString(R.string.no_track_preference)
                 else localizedContext.getString(R.string.track_preference, value)
+            }
+            KEY_REMOTE_ACCESS_ML_CONTENT -> (item as? SettingItem.MultiOptions)?.let { options ->
+                val values = getStringSetValue(options)
+                val (enabled, disabled) = options.entryValues.indices.partition { options.entryValues[it] in values }
+                fun List<Int>.labels() = if (isEmpty()) "-" else TextUtils.separatedString(*map { options.entries[it] }.toTypedArray())
+                localizedContext.getString(R.string.remote_access_medialibrary_content_summary, enabled.labels(), disabled.labels())
             }
             KEY_ACTION_SLEEP_TIMER -> {
                 val interval = readPrefs { getLong(SLEEP_TIMER_DEFAULT_INTERVAL, -1L) }
