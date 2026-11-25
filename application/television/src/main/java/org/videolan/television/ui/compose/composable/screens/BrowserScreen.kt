@@ -127,7 +127,11 @@ fun BrowserScreenContent(modifier: Modifier, viewModel: FileBrowserViewModel? = 
                 0 -> activity?.finish()
                 // Already in this folder
                 segments.lastIndex -> {}
-                else -> viewModel?.setCurrentPathEntry(MediaWrapperImpl(segments[index].toUri()).apply { type = MediaWrapper.TYPE_DIR })
+                // A parent folder: back to it when it was browsed before (like the phone), else open it
+                else -> {
+                    val uri = segments[index].toUri()
+                    if (viewModel?.backTo(uri) == false) viewModel.setCurrentPathEntry(MediaWrapperImpl(uri).apply { type = MediaWrapper.TYPE_DIR })
+                }
             }
         },
         retrieveSafePath = { key ->
