@@ -240,6 +240,7 @@ fun SettingItemContent(
             MultiOptionsSettingItem(
                 item = item,
                 currentValues = currentValues,
+                summary = provider.getSummary(item),
                 onClick = { showDialog = true },
                 enabled = isEnabled,
                 modifier = modifier
@@ -388,9 +389,10 @@ fun MultiOptionsSettingItem(
     currentValues: Set<String>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    summary: String? = null,
     enabled: Boolean = true
 ) {
-    val displayValue = remember(currentValues, item.entries, item.entryValues) {
+    val displayValue = summary ?: remember(currentValues, item.entries, item.entryValues) {
         val selectedEntries = item.entryValues.mapIndexedNotNull { index, value ->
             if (currentValues.contains(value)) item.entries[index] else null
         }
