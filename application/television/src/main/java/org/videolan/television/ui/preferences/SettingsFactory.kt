@@ -209,6 +209,10 @@ object SettingsFactory {
         title = R.string.audio_prefs_category,
         icon = R.drawable.ic_pref_audio,
         items = listOf(
+            SettingItem.Action(
+                key = KEY_ACTION_EQUALIZER,
+                title = R.string.equalizer
+            ),
             SettingItem.Toggle(
                 key = KEY_AUDIO_DIGITAL_OUTPUT,
                 title = R.string.audio_digital_title,

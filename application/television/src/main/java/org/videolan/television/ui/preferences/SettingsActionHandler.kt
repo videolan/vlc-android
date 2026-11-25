@@ -50,6 +50,7 @@ import org.videolan.vlc.MediaParsingService
 import org.videolan.vlc.R
 import org.videolan.vlc.StartActivity
 import org.videolan.vlc.gui.DebugLogActivity
+import org.videolan.vlc.gui.EqualizerSettingsActivity
 import org.videolan.vlc.gui.SecondaryActivity
 import org.videolan.vlc.gui.browser.FilePickerActivity
 import org.videolan.vlc.gui.browser.KEY_PICKER_TYPE
@@ -150,6 +151,7 @@ class SettingsActionHandler @Inject constructor(
                     dialog.show(it.supportFragmentManager, "time")
                 }
             }
+            KEY_ACTION_EQUALIZER -> context.startActivity(Intent(context, EqualizerSettingsActivity::class.java))
             KEY_ACTION_DEBUG_LOGS -> context.startActivity(Intent(context, DebugLogActivity::class.java))
             KEY_ACTION_CLEAR_HISTORY -> clearHistory(context)
             KEY_ACTION_CLEAR_MEDIA_DB -> clearMediaDatabase(context, scope)

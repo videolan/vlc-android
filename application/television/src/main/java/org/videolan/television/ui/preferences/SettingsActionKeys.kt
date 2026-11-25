@@ -28,6 +28,7 @@ package org.videolan.television.ui.preferences
 const val KEY_ACTION_DIRECTORIES = "directories"
 const val KEY_ACTION_PERMISSIONS = "permissions"
 const val KEY_ACTION_AUDIO_DUCKING = "audio_ducking"
+const val KEY_ACTION_EQUALIZER = "equalizer"
 const val KEY_ACTION_SOUNDFONT = "soundfont"
 const val KEY_ACTION_SUBTITLES_PRESETS = "subtitles_presets"
 const val KEY_ACTION_SLEEP_TIMER = "default_sleep_timer"
