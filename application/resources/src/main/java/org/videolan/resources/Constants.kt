@@ -226,6 +226,7 @@ const val TV_PREFERENCE_ACTIVITY = "org.videolan.television.ui.preferences.Prefe
 const val MOBILE_MAIN_ACTIVITY = "org.videolan.vlc.gui.MainActivity"
 const val MOVIEPEDIA_ACTIVITY = "org.videolan.moviepedia.ui.MediaScrapingActivity"
 const val TV_AUDIOPLAYER_ACTIVITY = "org.videolan.television.ui.AudioPlayerActivity"
+const val TV_EQUALIZER_ACTIVITY = "org.videolan.television.ui.EqualizerActivity"
 const val MEDIAPARSING_SERVICE = "org.videolan.vlc.MediaParsingService"
 const val TV_ONBOARDING_ACTIVITY = "org.videolan.television.ui.OnboardingActivity"
 const val REMOTE_ACCESS_SERVICE = "org.videolan.vlc.remoteaccessserver.RemoteAccessService"

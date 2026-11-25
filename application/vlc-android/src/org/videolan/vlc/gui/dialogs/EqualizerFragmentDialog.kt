@@ -50,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.libvlc.MediaPlayer
+import org.videolan.resources.TV_EQUALIZER_ACTIVITY
 import org.videolan.resources.VLCInstance
 import org.videolan.resources.VLCOptions
 import org.videolan.tools.KEY_EQUALIZER_ENABLED
@@ -125,7 +126,9 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         (dialog as? ComponentDialog)?.onBackPressedDispatcher?.addCallback(viewLifecycleOwner, backPressedCallback)
-        if (requireActivity() is EqualizerSettingsActivity) {
+        // Already opened from the equalizers list
+        val activity = requireActivity()
+        if (activity is EqualizerSettingsActivity || activity.javaClass.name == TV_EQUALIZER_ACTIVITY) {
             binding.equalizerSettings.setGone()
         }
         viewModel.equalizerEntries.observe(this) {
@@ -149,6 +152,14 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
             updateEqualizer(true)
         }
     }
+
+    /**
+     * The equalizers list: the TV UI has its own
+     */
+    private fun equalizerListIntent() = if (Settings.showTvUi)
+        Intent().setClassName(requireActivity(), TV_EQUALIZER_ACTIVITY)
+    else
+        Intent(requireActivity(), EqualizerSettingsActivity::class.java)
 
     override fun onResume() {
         lifecycleScope.launch {
@@ -185,10 +196,10 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
         binding.equalizerSettings.setOnClickListener {
             if (requireActivity() is VideoPlayerActivity)
                 UiTools.showSnackOrDialog(requireActivity(), R.string.equalizer,getString(R.string.equalizer_leave_warning), binding.contextMenuItemSnackbarHost) {
-                    startActivity(Intent(requireActivity(), EqualizerSettingsActivity::class.java))
+                    startActivity(equalizerListIntent())
                 }
             else
-                startActivity(Intent(requireActivity(), EqualizerSettingsActivity::class.java))
+                startActivity(equalizerListIntent())
         }
 
         binding.equalizerAdd.setOnClickListener {
