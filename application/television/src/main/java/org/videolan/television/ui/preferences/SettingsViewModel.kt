@@ -72,6 +72,9 @@ import org.videolan.vlc.gui.preferences.search.PreferenceItem
 import org.videolan.vlc.gui.preferences.search.PreferenceParser
 import org.videolan.vlc.util.FeatureFlagManager
 import org.videolan.vlc.util.LocaleUtil
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -628,6 +631,10 @@ class SettingsViewModel @Inject constructor(
             val threads = sanitizeDav1dThreads(context, value)
             if (threads != value) return updateStringSetting(context, item, threads)
         }
+        if (item.key == KEY_AUDIO_REPLAY_GAIN_PREAMP || item.key == KEY_AUDIO_REPLAY_GAIN_DEFAULT) {
+            val gain = normalizeReplayGain(value, if (item.key == KEY_AUDIO_REPLAY_GAIN_DEFAULT) "-7.0" else "0.0")
+            if (gain != value) return updateStringSetting(context, item, gain)
+        }
         val key = item.getEffectiveKey()
 
         // Handle specialized storage types based on SettingType
@@ -990,4 +997,15 @@ class SettingsViewModel @Inject constructor(
         }
         (context as? Activity)?.startActivityForResult(intent, requestCode)
     }
+}
+
+/**
+ * Formats a replay gain value (dB) the way LibVLC expects it (e.g. "-7.0", "1.25"), like the phone settings.
+ *
+ * @param value the value typed by the user
+ * @param default the value used when [value] isn't a finite number
+ */
+internal fun normalizeReplayGain(value: String, default: String): String {
+    val number = value.trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: return default
+    return DecimalFormat("###0.0###", DecimalFormatSymbols(Locale.ENGLISH)).format(number)
 }
