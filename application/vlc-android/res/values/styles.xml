@@ -344,45 +344,7 @@
         <item name="background_actionbar">@color/onboarding_grey</item>
     </style>
 
-    <style name="Theme.VLC.TV" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="colorPrimary">@color/orange800</item>
-        <item name="colorPrimaryDark">@color/transparent</item>
-        <item name="colorAccent">@color/orange600</item>
-        <item name="font_default">@color/white</item>
-        <item name="font_audio_light">@color/grey600</item>
-        <item name="audio_player_background_tint">@color/grey900transparent</item>
-        <item name="header_background">@drawable/gradient_background_tv</item>
-        <item name="audio_browser_separator">@color/orange500</item>
-        <item name="player_icon_color">@color/white</item>
-        <item name="ariane_text_color">@color/simple_list_title_tv</item>
-        <item name="list_title">@color/grey50</item>
-        <item name="ariane_text_size">18sp</item>
-        <item name="font_light">@color/grey50transparent_ea</item>
-        <item name="empty_button">@style/Widget.MaterialComponents.Button.TextButton</item>
-        <item name="list_subtitle">@color/grey600</item>
-        <item name="bottomSheetDialogTheme">@style/AppBottomSheetDialogTheme.Player</item>
-        <item name="disabled_overlay_color">@color/black_transparent_50</item>
-        <item name="advanced_options_bg">@drawable/advanced_options_background_dark</item>
-        <item name="ic_tips_double_tap">@drawable/tips_double_tap</item>
-        <item name="ic_tips_tap">@drawable/tips_tap</item>
-        <item name="ic_passthrough">@drawable/ic_passthrough</item>
-        <item name="colorControlNormal">@color/grey700</item>
-        <item name="bookmark_background">@color/black_transparent_80</item>
-        <item name="background_default">@color/grey850</item>
-        <item name="actionBarItemBackground">@drawable/ic_circle_audio_player</item>
-        <item name="primary_focus">@color/orange_500_transparent_20</item>
-        <item name="empty_title">@color/grey300</item>
-        <item name="selectableItemBackground">?android:attr/selectableItemBackground</item>
-        <item name="selectableItemBackgroundBorderless">?android:attr/selectableItemBackgroundBorderless</item>
-    </style>
-    
-    
     <style name="Theme.VLC.TV.Onboarding" parent="Theme.VLC.Onboarding">
-    </style>
-
-    <style name="Theme.VLC.TV.Audio">
-        <item name="colorPrimary">@color/orange800</item>
-        <item name="colorAccent">@color/orange800</item>
     </style>
 
     <style name="Theme.VLC.List" parent="android:style/Widget.AbsListView">
