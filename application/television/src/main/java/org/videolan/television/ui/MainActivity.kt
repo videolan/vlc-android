@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import org.videolan.resources.ACTIVITY_RESULT_PREFERENCES
 import org.videolan.television.ui.compose.composable.screens.MainScreen
 import org.videolan.television.ui.compose.theme.VlcTVTheme
+import org.videolan.television.util.TvSettings
 import org.videolan.tools.KEY_SHOW_UPDATE
 import org.videolan.tools.RESULT_RESCAN
 import org.videolan.tools.RESULT_RESTART
@@ -58,6 +59,7 @@ class MainActivity : DefaultTvActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Util.checkCpuCompatibility(this)
+        TvSettings.applyPlaybackActionDefaults(Settings.getInstance(this))
         enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false

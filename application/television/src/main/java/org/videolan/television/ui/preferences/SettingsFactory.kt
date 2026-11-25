@@ -547,12 +547,6 @@ object SettingsFactory {
                 defaultValue = true
             ),
             SettingItem.Toggle(
-                key = PLAYLIST_MODE_VIDEO,
-                title = R.string.force_play_all_title,
-                summary = R.string.force_play_all_summary,
-                defaultValue = false
-            ),
-            SettingItem.Toggle(
                 key = SHOW_VIDEO_THUMBNAILS,
                 title = R.string.show_video_thumbnails,
                 summary = R.string.show_video_thumbnails_summary,
@@ -564,12 +558,6 @@ object SettingsFactory {
                 title = R.string.audio_resume_card_title,
                 summary = R.string.audio_resume_card_summary,
                 defaultValue = true
-            ),
-            SettingItem.Toggle(
-                key = PLAYLIST_MODE_AUDIO,
-                title = R.string.force_play_all_audio_title,
-                summary = R.string.force_play_all_audio_summary,
-                defaultValue = false
             ),
             SettingItem.Toggle(
                 key = LOCKSCREEN_COVER,

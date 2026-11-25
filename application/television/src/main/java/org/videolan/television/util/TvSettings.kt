@@ -24,9 +24,15 @@
 
 package org.videolan.television.util
 
+import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.lifecycle.MutableLiveData
 import org.videolan.resources.AppContextProvider
+import org.videolan.tools.PLAYLIST_MODE_AUDIO
+import org.videolan.tools.PLAYLIST_MODE_VIDEO
 import org.videolan.tools.Settings
+import org.videolan.vlc.gui.helpers.DefaultPlaybackAction
+import org.videolan.vlc.gui.helpers.DefaultPlaybackActionMediaType
 
 const val KEY_MAIN_TAB = "main_tab"
 const val KEY_AUDIO_TAB = "audio_tab"
@@ -43,5 +49,26 @@ object TvSettings {
      */
     val audioPlayerPinned: MutableLiveData<Boolean> by lazy {
         MutableLiveData(Settings.getInstance(AppContextProvider.appContext).getBoolean(KEY_AUDIO_PLAYER_PINNED, false))
+    }
+
+    /**
+     * The TV plays the whole list from the clicked video, track or file by default (the old TV playlist mode,
+     * on unless the user turned it off). Only applied while the user never chose a default playback action.
+     *
+     * @param settings the app preferences
+     */
+    fun applyPlaybackActionDefaults(settings: SharedPreferences) {
+        val videoPlayAll = settings.getBoolean(PLAYLIST_MODE_VIDEO, true)
+        val audioPlayAll = settings.getBoolean(PLAYLIST_MODE_AUDIO, true)
+        settings.edit {
+            for ((type, playAll) in listOf(
+                DefaultPlaybackActionMediaType.VIDEO to videoPlayAll,
+                DefaultPlaybackActionMediaType.FILE to videoPlayAll,
+                DefaultPlaybackActionMediaType.TRACK to audioPlayAll
+            )) {
+                if (!settings.contains(type.defaultActionKey))
+                    putString(type.defaultActionKey, (if (playAll) DefaultPlaybackAction.PLAY_ALL else DefaultPlaybackAction.PLAY).name)
+            }
+        }
     }
 }
