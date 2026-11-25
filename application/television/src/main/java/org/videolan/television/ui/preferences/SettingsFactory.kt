@@ -611,12 +611,12 @@ object SettingsFactory {
             SettingItem.Toggle(
                 key = KEY_ENABLE_REMOTE_ACCESS,
                 title = R.string.enable_remote_access,
-                summary = R.string.remote_access_notification_not_init,
                 defaultValue = false
             ),
             SettingItem.Action(
                 key = KEY_ACTION_REMOTE_ACCESS_STATUS,
                 title = R.string.remote_access_status,
+                summary = R.string.remote_access_status_summary,
                 dependencyKey = KEY_ENABLE_REMOTE_ACCESS
             ),
             SettingItem.Action(
