@@ -34,6 +34,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -87,6 +95,14 @@ fun ColorPickerContent(
     onOk: (Int) -> Unit,
     onCancel: () -> Unit
 ) {
+    // The selected color gets the focus when the picker opens (once: not again after a recreation)
+    val selectedHueFocus = remember { FocusRequester() }
+    var initialFocusDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(colors.isNotEmpty()) {
+        if (colors.isEmpty() || initialFocusDone) return@LaunchedEffect
+        withFrameNanos { }
+        initialFocusDone = runCatching { selectedHueFocus.requestFocus() }.isSuccess
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -109,7 +125,9 @@ fun ColorPickerContent(
                     color = color,
                     isSelected = selectedHueIndex == index,
                     onClick = { onHueSelected(index) },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (selectedHueIndex == index) Modifier.focusRequester(selectedHueFocus) else Modifier)
                 )
             }
 
