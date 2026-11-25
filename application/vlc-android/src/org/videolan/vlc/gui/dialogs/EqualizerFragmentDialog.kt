@@ -25,6 +25,7 @@ package org.videolan.vlc.gui.dialogs
 
 import android.animation.LayoutTransition
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -36,7 +37,9 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
@@ -273,7 +276,7 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
             chip.isCheckable = true
             val isCurrentCustom = viewModel.isCurrentEqCustom()
             chip.nextFocusDownId = if (!isCurrentCustom) R.id.edit else R.id.preset_title_edit
-            if (item.equalizerEntry.presetIndex == -1) chip.setChipBackgroundColorResource(R.color.orange_800_transparent_10)
+            if (item.equalizerEntry.presetIndex == -1) chip.chipBackgroundColor = customChipBackground()
             if (item.equalizerEntry.id == viewModel.currentEqualizerId) {
                 selectedChip = chip
                 selectedChipIndex = index
@@ -303,6 +306,17 @@ class EqualizerFragmentDialog : VLCBottomSheetDialogFragment(), Slider.OnChangeL
                 else -> binding.equalizerPresetsContainer.scrollTo(selectedChip!!.left - 48.dp, selectedChip!!.top)
             }
         }
+    }
+
+    /**
+     * The custom presets background, with a focused state for the D-pad
+     */
+    private fun customChipBackground(): ColorStateList {
+        val color = ContextCompat.getColor(requireContext(), R.color.orange_800_transparent_10)
+        return ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+            intArrayOf(ColorUtils.setAlphaComponent(color, 0x66), color)
+        )
     }
 
     /**
