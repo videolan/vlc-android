@@ -44,6 +44,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.textfield.TextInputEditText
 import org.videolan.resources.AndroidDevices
+import org.videolan.resources.TV_PIN_CODE_ACTIVITY
 import org.videolan.resources.util.applyOverscanMargin
 import org.videolan.resources.util.retrieveApplication
 import org.videolan.tools.KEY_SAFE_MODE_PIN
@@ -58,7 +59,7 @@ import org.videolan.vlc.gui.helpers.UiTools
 import java.security.MessageDigest
 
 
-private const val PIN_CODE_REASON = "pin_code_reason"
+const val PIN_CODE_REASON = "pin_code_reason"
 
 /**
  * Activity allowing to setup the safe mode
@@ -336,7 +337,13 @@ class PinCodeActivity : BaseActivity() {
     }
 
     companion object {
-        fun getIntent(context: Context, reason: PinCodeReason) = Intent(context, PinCodeActivity::class.java).apply {
+        /**
+         * The PIN screen intent: the TV UI has its own screen, with the same extra and result
+         */
+        fun getIntent(context: Context, reason: PinCodeReason) = (if (Settings.showTvUi)
+            Intent().setClassName(context, TV_PIN_CODE_ACTIVITY)
+        else
+            Intent(context, PinCodeActivity::class.java)).apply {
             putExtra(PIN_CODE_REASON, reason.ordinal)
         }
     }
