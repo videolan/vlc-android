@@ -65,6 +65,15 @@ extensions.configure<ApplicationExtension> {
             initWith(getByName("debug"))
             matchingFallbacks += listOf("debug")
         }
+        // Same as dev but not debuggable so that ART can use AOT compilation and baseline profiles.
+        // Libraries use their dev variant, so their BuildConfig.DEBUG stays true.
+        create("nightly") {
+            initWith(getByName("dev"))
+            isDebuggable = false
+            isJniDebuggable = false
+            matchingFallbacks.clear()
+            matchingFallbacks += listOf("dev", "debug")
+        }
     }
 }
 

@@ -34,6 +34,7 @@ while [ $# -gt 0 ]; do
             echo "  X86:     x86, x86_64"
             echo "Use --release to build in release mode"
             echo "Use --signrelease to build in release mode and sign apk, see vlc-android/build.gradle"
+            echo "Use --nightly to build the non debuggable nightly build type"
             echo "Use --reset to reset code from git"
             echo "Use -s to set your keystore file and -p for the password"
             echo "Use -c to get a ChromeOS build"
@@ -59,6 +60,9 @@ while [ $# -gt 0 ]; do
         signrelease|--signrelease)
             SIGNED_RELEASE=1
             RELEASE=1
+            ;;
+        nightly|--nightly)
+            NIGHTLY=1
             ;;
         -s|--signature)
             KEYSTORE_FILE=$2
@@ -415,6 +419,10 @@ elif [ "$SIGNED_RELEASE" = 1 ]; then
     BUILDTYPE="signedRelease"
 elif [ "$RELEASE" = 1 ]; then
     BUILDTYPE="Release"
+elif [ "$NIGHTLY" = 1 ]; then
+    BUILDTYPE="Nightly"
+    # lintVital pulls libvlc's lint model tasks that conflict with its assets copy tasks
+    gradle_exclude="-x lintVitalNightly"
 fi
 if [ "$TEST" = 1 ] || [ "$RUN" = 1 ]; then
     ACTION="install"
@@ -435,7 +443,7 @@ elif [ "$BUILD_MEDIALIB" = 1 ]; then
     ./gradlew ${gradle_prop} --project-dir medialibrary $GRADLE_TASK
     RUN=0
 else
-    ./gradlew ${gradle_prop} $GRADLE_TASK
+    ./gradlew ${gradle_prop} $GRADLE_TASK ${gradle_exclude}
     if [ "$BUILDTYPE" = "Release" ] && [ "$ACTION" = "assemble" ]; then
         ./gradlew ${gradle_prop} "bundle${BUILDTYPE}"
     fi
