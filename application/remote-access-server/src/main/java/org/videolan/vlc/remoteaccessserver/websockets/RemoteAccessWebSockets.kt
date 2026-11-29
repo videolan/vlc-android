@@ -49,6 +49,7 @@ import org.videolan.tools.REMOTE_ACCESS_PLAYBACK_CONTROL
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.video.VideoPlayerActivity
+import org.videolan.vlc.media.PlaylistManager
 import org.videolan.vlc.remoteaccessserver.BuildConfig
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
 import org.videolan.vlc.remoteaccessserver.routing.convertToJson
@@ -136,7 +137,14 @@ object RemoteAccessWebSockets {
         if (incomingMessageType.controlRequired && !playbackControlAllowedOrSend(settings)) return false
 
         when (incomingMessageType) {
-            HELLO -> {}
+            HELLO -> {
+                // A newly connected client has no state: send it what is currently loaded,
+                // otherwise a paused media never shows up until the next playback event
+                val remoteAccessServer = RemoteAccessServer.getInstance(context)
+                remoteAccessServer.generatePlayQueue()?.let { sendToAll(it) }
+                sendToAll(RemoteAccessServer.PlayerStatus(PlaylistManager.showAudioPlayer.value == true))
+                remoteAccessServer.generateNowPlaying()?.let { sendToAll(it) }
+            }
             PLAY -> service?.play()
             PAUSE -> service?.pause()
             PREVIOUS -> service?.previous(false)
