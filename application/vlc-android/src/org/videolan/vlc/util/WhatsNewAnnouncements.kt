@@ -41,6 +41,13 @@ import org.videolan.vlc.R
  */
 
 /**
+ * Debug only: the announcement set here is shown at every launch of a debuggable build (run from Android Studio),
+ * bypassing all the checks (channel, first run, already shown, never show again).
+ * Release and nightly builds are not debuggable and ignore it.
+ */
+val WHATS_NEW_DEBUG_FORCED: WhatsNewAnnouncement? = null
+
+/**
  * Optional button of a section, only available on mobile
  */
 enum class WhatsNewAction {

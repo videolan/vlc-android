@@ -51,14 +51,14 @@ object WhatsNewManager {
         }
 
     /**
-     * Get the announcement to show automatically, if any. Nothing is shown automatically in debuggable builds
+     * Get the announcement to show automatically, if any. In debuggable builds, only [WHATS_NEW_DEBUG_FORCED] is shown
      * (the nightly build type is the only non debuggable app using debug libraries)
      *
      * @param context the context used to read the preferences
      * @return the announcement to show or null
      */
     fun pendingAnnouncement(context: Context): WhatsNewAnnouncement? {
-        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return null
+        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return WHATS_NEW_DEBUG_FORCED
         val announcement = channel.current ?: return null
         val preferences = Settings.getInstance(context)
         if (Settings.firstRun) {
