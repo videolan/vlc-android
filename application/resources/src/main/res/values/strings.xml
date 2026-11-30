@@ -531,7 +531,7 @@
     <string name="aout_audiotrack" translatable="false">AudioTrack</string>
     <string name="aout_opensles" translatable="false">OpenSL ES</string>
     <string name="audio_ducking_title">Lower VLC volume while notifications play</string>
-    <string name="audio_ducking_summary">Makes audio notifications, navigation instructions, and spoken assistant responses easier to hear</string>
+    <string name="audio_ducking_summary">Makes audio notifications, navigation instructions, and spoken assistant responses easier to hear over playback</string>
     <string name="casting_category">Casting</string>
     <string name="remote_access">Remote access</string>
     <string name="remote_access_version_title">Remote access version</string>
