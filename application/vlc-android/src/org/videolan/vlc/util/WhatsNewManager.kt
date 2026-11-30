@@ -24,13 +24,14 @@
 
 package org.videolan.vlc.util
 
-import android.content.SharedPreferences
+import android.content.Context
+import android.content.pm.ApplicationInfo
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
-import org.videolan.tools.KEY_LAST_WHATS_NEW
 import org.videolan.tools.KEY_SHOW_WHATS_NEW
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
+import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.gui.dialogs.WHATS_NEW_ANNOUNCEMENT
 import org.videolan.vlc.gui.dialogs.WhatsNewDialog
 
@@ -38,27 +39,54 @@ import org.videolan.vlc.gui.dialogs.WhatsNewDialog
  * Decides when to show the announcements declared in WhatsNewAnnouncements.kt
  */
 object WhatsNewManager {
-    private val current = WhatsNewAnnouncement.RELEASE_3_7
 
-    fun launchIfNeeded(context: AppCompatActivity) {
-        val preferences = Settings.getInstance(context)
-        val needed = preferences.getBoolean(KEY_SHOW_WHATS_NEW, true) && preferences.getString(KEY_LAST_WHATS_NEW, "") != current.id
-        if (needed) {
-            markAsShown(preferences)
-            show(context)
+    /**
+     * The channel of this build. Dev builds use the nightly channel so that its announcement can be checked from the about screen
+     */
+    val channel: WhatsNewChannel
+        get() = when {
+            BuildConfig.BETA -> WhatsNewChannel.BETA
+            BuildConfig.DEBUG -> WhatsNewChannel.NIGHTLY
+            else -> WhatsNewChannel.RELEASE
         }
+
+    /**
+     * Get the announcement to show automatically, if any. Nothing is shown automatically in debuggable builds
+     * (the nightly build type is the only non debuggable app using debug libraries)
+     *
+     * @param context the context used to read the preferences
+     * @return the announcement to show or null
+     */
+    fun pendingAnnouncement(context: Context): WhatsNewAnnouncement? {
+        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return null
+        val announcement = channel.current ?: return null
+        val preferences = Settings.getInstance(context)
+        if (Settings.firstRun) {
+            markAsShown(context)
+            return null
+        }
+        if (!preferences.getBoolean(KEY_SHOW_WHATS_NEW, true)) return null
+        if (preferences.getString(channel.lastShownKey, "") == announcement.id) return null
+        return announcement
+    }
+
+    fun launchIfNeeded(activity: AppCompatActivity) {
+        val announcement = pendingAnnouncement(activity) ?: return
+        markAsShown(activity)
+        show(activity, announcement)
     }
 
     /**
-     * Show an announcement, even if it has already been shown
+     * Show the current announcement of this channel (or the release one), even if it has already been shown
      */
-    fun show(activity: AppCompatActivity, announcement: WhatsNewAnnouncement = current) {
+    fun show(activity: AppCompatActivity, announcement: WhatsNewAnnouncement? = channel.current ?: WhatsNewChannel.RELEASE.current) {
+        if (announcement == null) return
         WhatsNewDialog().apply {
             arguments = bundleOf(WHATS_NEW_ANNOUNCEMENT to announcement.name)
         }.show(activity.supportFragmentManager, "fragment_whats_new")
     }
 
-    fun markAsShown(preferences: SharedPreferences) {
-        preferences.putSingle(KEY_LAST_WHATS_NEW, current.id)
+    fun markAsShown(context: Context) {
+        channel.current?.let { Settings.getInstance(context).putSingle(channel.lastShownKey, it.id) }
     }
 }

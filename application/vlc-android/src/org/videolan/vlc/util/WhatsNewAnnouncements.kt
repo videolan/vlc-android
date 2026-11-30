@@ -26,12 +26,17 @@ package org.videolan.vlc.util
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import org.videolan.tools.KEY_LAST_WHATS_NEW
+import org.videolan.tools.KEY_LAST_WHATS_NEW_BETA
+import org.videolan.tools.KEY_LAST_WHATS_NEW_NIGHTLY
 import org.videolan.vlc.R
 
 /*
  * Single source of truth for the what's new dialog.
  *
- * To add a message, add an entry to [WhatsNewAnnouncement] with a new id and its sections (strings go in the resources module).
+ * To add a message:
+ * 1. add an entry to [WhatsNewAnnouncement] with a new id and its sections (strings go in the resources module)
+ * 2. point the channel(s) that should show it to this entry in [WhatsNewChannel]
  * The dialog renders any announcement, nothing else has to change.
  */
 
@@ -83,4 +88,16 @@ enum class WhatsNewAnnouncement(
             WhatsNewSection(R.drawable.ic_pref_android_auto, R.string.android_auto, R.string.whats_new_37_android_auto, WhatsNewAction.ANDROID_AUTO_SETTINGS)
         )
     )
+}
+
+/**
+ * Distribution channel. Each channel has its own announcement and remembers separately which one was last shown
+ *
+ * @property lastShownKey the preference key storing the last shown announcement id
+ * @property current the announcement to show for this channel, or null if there is nothing to announce
+ */
+enum class WhatsNewChannel(val lastShownKey: String, val current: WhatsNewAnnouncement?) {
+    RELEASE(KEY_LAST_WHATS_NEW, WhatsNewAnnouncement.RELEASE_3_7),
+    BETA(KEY_LAST_WHATS_NEW_BETA, null),
+    NIGHTLY(KEY_LAST_WHATS_NEW_NIGHTLY, null)
 }
