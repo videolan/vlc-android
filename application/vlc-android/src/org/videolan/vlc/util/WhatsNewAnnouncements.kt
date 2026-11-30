@@ -1,0 +1,86 @@
+/*
+ * ************************************************************************
+ *  WhatsNewAnnouncements.kt
+ * *************************************************************************
+ * Copyright © 2026 VLC authors and VideoLAN
+ * Author: Nicolas POMEPUY
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
+ * **************************************************************************
+ *
+ *
+ */
+
+package org.videolan.vlc.util
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import org.videolan.vlc.R
+
+/*
+ * Single source of truth for the what's new dialog.
+ *
+ * To add a message, add an entry to [WhatsNewAnnouncement] with a new id and its sections (strings go in the resources module).
+ * The dialog renders any announcement, nothing else has to change.
+ */
+
+/**
+ * Optional button of a section, only available on mobile
+ */
+enum class WhatsNewAction {
+    EQUALIZER,
+    EXPORT_SETTINGS,
+    ANDROID_AUTO_SETTINGS
+}
+
+/**
+ * A card of the what's new dialog
+ *
+ * @property icon the section icon
+ * @property title the section title
+ * @property text the section description
+ * @property action the action of the "show in settings" button, or null for no button
+ */
+data class WhatsNewSection(
+    @DrawableRes val icon: Int,
+    @StringRes val title: Int,
+    @StringRes val text: Int,
+    val action: WhatsNewAction? = null
+)
+
+/**
+ * Announcement shown in the what's new dialog
+ *
+ * @property id the value saved once the announcement has been shown. Never change it, or users will see it again
+ * @property title the dialog title
+ * @property titleArg the optional format argument of [title]
+ * @property sections the content of the dialog
+ */
+enum class WhatsNewAnnouncement(
+    val id: String,
+    @StringRes val title: Int,
+    val titleArg: String? = null,
+    val sections: List<WhatsNewSection>
+) {
+    RELEASE_3_7(
+        id = "3.7",
+        title = R.string.whats_new_title,
+        titleArg = "3.7",
+        sections = listOf(
+            WhatsNewSection(R.drawable.ic_equalizer, R.string.equalizer, R.string.whats_new_37_equalizer_text, WhatsNewAction.EQUALIZER),
+            WhatsNewSection(R.drawable.ic_whats_new_import_export, R.string.export_settings, R.string.whats_new_37_import_export, WhatsNewAction.EXPORT_SETTINGS),
+            WhatsNewSection(R.drawable.ic_pref_android_auto, R.string.android_auto, R.string.whats_new_37_android_auto, WhatsNewAction.ANDROID_AUTO_SETTINGS)
+        )
+    )
+}

@@ -1,6 +1,6 @@
 /*
  * ************************************************************************
- *  WidgetMigrationDialog.kt
+ *  WhatsNewDialog.kt
  * *************************************************************************
  * Copyright © 2022 VLC authors and VideoLAN
  * Author: Nicolas POMEPUY
@@ -29,19 +29,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
 import kotlinx.coroutines.launch
-import org.videolan.tools.KEY_ENABLE_REMOTE_ACCESS
-import org.videolan.tools.KEY_EQUALIZER_ENABLED
 import org.videolan.tools.KEY_SHOW_WHATS_NEW
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
-import org.videolan.vlc.R
 import org.videolan.vlc.databinding.DialogWhatsNewBinding
+import org.videolan.vlc.databinding.ItemWhatsNewSectionBinding
 import org.videolan.vlc.gui.EqualizerSettingsActivity
 import org.videolan.vlc.gui.preferences.PreferencesActivity
+import org.videolan.vlc.util.WhatsNewAction
+import org.videolan.vlc.util.WhatsNewAnnouncement
 
+const val WHATS_NEW_ANNOUNCEMENT = "whats_new_announcement"
+
+/**
+ * Displays a [WhatsNewAnnouncement] passed in the [WHATS_NEW_ANNOUNCEMENT] argument
+ */
 class WhatsNewDialog : VLCBottomSheetDialogFragment() {
     override fun getDefaultState(): Int = STATE_EXPANDED
 
@@ -49,30 +55,26 @@ class WhatsNewDialog : VLCBottomSheetDialogFragment() {
 
     private lateinit var binding: DialogWhatsNewBinding
 
-
     override fun initialFocusedView(): View = binding.title
 
-
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val announcement = arguments?.getString(WHATS_NEW_ANNOUNCEMENT)?.let { name -> WhatsNewAnnouncement.entries.firstOrNull { it.name == name } }
+            ?: WhatsNewAnnouncement.RELEASE_3_7
         binding = DialogWhatsNewBinding.inflate(layoutInflater, container, false)
-        binding.title.text = getString(R.string.whats_new_title, "3.7")
-        binding.showInSettings.setOnClickListener {
-            lifecycleScope.launch {
-                startActivity(Intent(requireActivity().applicationContext, EqualizerSettingsActivity::class.java))
-                dismiss()
-            }
-        }
-        binding.showInSettings2.setOnClickListener {
-            lifecycleScope.launch {
-                PreferencesActivity.launchWithPref(requireActivity(), "export_settings")
-                dismiss()
-            }
-        }
-        binding.showInSettings3.setOnClickListener {
-            lifecycleScope.launch {
-                PreferencesActivity.launchWithPref(requireActivity(), "playback_speed_audio_global")
-                dismiss()
+        binding.title.text = getString(announcement.title, *listOfNotNull(announcement.titleArg).toTypedArray())
+        announcement.sections.forEach { section ->
+            val sectionBinding = ItemWhatsNewSectionBinding.inflate(layoutInflater, binding.sections, true)
+            sectionBinding.icon.setImageResource(section.icon)
+            sectionBinding.title.setText(section.title)
+            sectionBinding.text.setText(section.text)
+            sectionBinding.action.isVisible = section.action != null
+            section.action?.let { action ->
+                sectionBinding.action.setOnClickListener {
+                    lifecycleScope.launch {
+                        run(action)
+                        dismiss()
+                    }
+                }
             }
         }
         binding.neverAgain.setOnCheckedChangeListener { _, isChecked ->
@@ -80,5 +82,13 @@ class WhatsNewDialog : VLCBottomSheetDialogFragment() {
         }
         return binding.root
     }
-}
 
+    private suspend fun run(action: WhatsNewAction) {
+        val activity = requireActivity()
+        when (action) {
+            WhatsNewAction.EQUALIZER -> startActivity(Intent(activity.applicationContext, EqualizerSettingsActivity::class.java))
+            WhatsNewAction.EXPORT_SETTINGS -> PreferencesActivity.launchWithPref(activity, "export_settings")
+            WhatsNewAction.ANDROID_AUTO_SETTINGS -> PreferencesActivity.launchWithPref(activity, "playback_speed_audio_global")
+        }
+    }
+}

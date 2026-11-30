@@ -29,11 +29,13 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
 import org.videolan.tools.resIdByName
 import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.databinding.DialogAboutVersionBinding
+import org.videolan.vlc.util.WhatsNewManager
 import java.security.MessageDigest
 
 
@@ -88,8 +90,7 @@ class AboutVersionDialog : VLCBottomSheetDialogFragment() {
         }
         binding.compiledBy.text = getString(R.string.build_host)
         binding.moreButton.setOnClickListener {
-            val whatsNewDialog = WhatsNewDialog()
-            whatsNewDialog.show(requireActivity().supportFragmentManager, "fragment_whats_new")
+            WhatsNewManager.show(requireActivity() as AppCompatActivity)
             dismiss()
         }
 

@@ -26,24 +26,39 @@ package org.videolan.vlc.util
 
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import org.videolan.tools.KEY_LAST_WHATS_NEW
 import org.videolan.tools.KEY_SHOW_WHATS_NEW
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
+import org.videolan.vlc.gui.dialogs.WHATS_NEW_ANNOUNCEMENT
 import org.videolan.vlc.gui.dialogs.WhatsNewDialog
 
+/**
+ * Decides when to show the announcements declared in WhatsNewAnnouncements.kt
+ */
 object WhatsNewManager {
+    private val current = WhatsNewAnnouncement.RELEASE_3_7
+
     fun launchIfNeeded(context: AppCompatActivity) {
         val preferences = Settings.getInstance(context)
-        val needed = preferences.getBoolean(KEY_SHOW_WHATS_NEW, true) && preferences.getString(KEY_LAST_WHATS_NEW, "") != "3.7"
+        val needed = preferences.getBoolean(KEY_SHOW_WHATS_NEW, true) && preferences.getString(KEY_LAST_WHATS_NEW, "") != current.id
         if (needed) {
             markAsShown(preferences)
-            val whatsNewDialog = WhatsNewDialog()
-            whatsNewDialog.show(context.supportFragmentManager, "fragment_whats_new")
+            show(context)
         }
     }
 
+    /**
+     * Show an announcement, even if it has already been shown
+     */
+    fun show(activity: AppCompatActivity, announcement: WhatsNewAnnouncement = current) {
+        WhatsNewDialog().apply {
+            arguments = bundleOf(WHATS_NEW_ANNOUNCEMENT to announcement.name)
+        }.show(activity.supportFragmentManager, "fragment_whats_new")
+    }
+
     fun markAsShown(preferences: SharedPreferences) {
-        preferences.putSingle(KEY_LAST_WHATS_NEW, "3.7")
+        preferences.putSingle(KEY_LAST_WHATS_NEW, current.id)
     }
 }
