@@ -49,11 +49,14 @@ val WHATS_NEW_DEBUG_FORCED: WhatsNewAnnouncement? = null
 
 /**
  * Optional button of a section, only available on mobile
+ *
+ * @property label the button label
  */
-enum class WhatsNewAction {
+enum class WhatsNewAction(@StringRes val label: Int = R.string.show_in_settings) {
     EQUALIZER,
     EXPORT_SETTINGS,
-    ANDROID_AUTO_SETTINGS
+    ANDROID_AUTO_SETTINGS,
+    SEND_FEEDBACK(R.string.send_feedback)
 }
 
 /**
@@ -62,7 +65,7 @@ enum class WhatsNewAction {
  * @property icon the section icon
  * @property title the section title
  * @property text the section description
- * @property action the action of the "show in settings" button, or null for no button
+ * @property action the action of the section button, or null for no button
  */
 data class WhatsNewSection(
     @DrawableRes val icon: Int,
@@ -103,7 +106,7 @@ enum class WhatsNewAnnouncement(
         title = R.string.whats_new_nightly_title,
         showOnTv = true,
         sections = listOf(
-            WhatsNewSection(R.drawable.ic_tv, R.string.whats_new_nightly_tv_title, R.string.whats_new_nightly_tv_text),
+            WhatsNewSection(R.drawable.ic_tv, R.string.whats_new_nightly_tv_title, R.string.whats_new_nightly_tv_text, WhatsNewAction.SEND_FEEDBACK),
             WhatsNewSection(R.drawable.ic_update, R.string.whats_new_nightly_vlc4_title, R.string.whats_new_nightly_vlc4_text)
         )
     )

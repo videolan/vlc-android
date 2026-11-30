@@ -698,7 +698,7 @@
     <string name="whats_new_37_android_auto">Due to some new store constraints, the Android Auto settings have all been moved to the mobile application. It is now the place to customize your Android Auto experience.</string>
     <string name="whats_new_nightly_title">What\'s new in the nightly builds</string>
     <string name="whats_new_nightly_tv_title">A brand new TV interface</string>
-    <string name="whats_new_nightly_tv_text">The Android TV interface has been rewritten from scratch. It\'s faster, smoother and more consistent. As it\'s a big change, you may run into some issues: please report them.</string>
+    <string name="whats_new_nightly_tv_text">The Android TV interface has been rewritten from scratch. It\'s faster, smoother and more consistent. As it\'s a big change, you may run into some issues: please tell us about them on our forum (forum.videolan.org) or from the feedback screen of the app.</string>
     <string name="whats_new_nightly_vlc4_title">Faster nightlies, VLC 4 is coming</string>
     <string name="whats_new_nightly_vlc4_text">From now on, the nightly builds will move faster and get the new features first. They will switch to VLC 4 soon. Expect some instability along the way.</string>
     <string name="whats_new_dont_show_again">Don\'t show again</string>

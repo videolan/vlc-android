@@ -39,6 +39,7 @@ import org.videolan.tools.putSingle
 import org.videolan.vlc.databinding.DialogWhatsNewBinding
 import org.videolan.vlc.databinding.ItemWhatsNewSectionBinding
 import org.videolan.vlc.gui.EqualizerSettingsActivity
+import org.videolan.vlc.gui.FeedbackActivity
 import org.videolan.vlc.gui.preferences.PreferencesActivity
 import org.videolan.vlc.util.WhatsNewAction
 import org.videolan.vlc.util.WhatsNewAnnouncement
@@ -69,6 +70,7 @@ class WhatsNewDialog : VLCBottomSheetDialogFragment() {
             sectionBinding.text.setText(section.text)
             sectionBinding.action.isVisible = section.action != null
             section.action?.let { action ->
+                sectionBinding.action.setText(action.label)
                 sectionBinding.action.setOnClickListener {
                     lifecycleScope.launch {
                         run(action)
@@ -89,6 +91,7 @@ class WhatsNewDialog : VLCBottomSheetDialogFragment() {
             WhatsNewAction.EQUALIZER -> startActivity(Intent(activity.applicationContext, EqualizerSettingsActivity::class.java))
             WhatsNewAction.EXPORT_SETTINGS -> PreferencesActivity.launchWithPref(activity, "export_settings")
             WhatsNewAction.ANDROID_AUTO_SETTINGS -> PreferencesActivity.launchWithPref(activity, "playback_speed_audio_global")
+            WhatsNewAction.SEND_FEEDBACK -> startActivity(Intent(activity, FeedbackActivity::class.java))
         }
     }
 }
