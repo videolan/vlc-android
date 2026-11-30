@@ -443,8 +443,8 @@
     <string name="enable_swipe_seek_summary">Swipe your finger across the screen to seek</string>
     <string name="enable_scale_gesture_title">Two-finger zoom</string>
     <string name="enable_scale_gesture_summary">Zoom in and out with two fingers</string>
-    <string name="popup_keepscreen_title">Keep the screen on in floating popup player mode</string>
-    <string name="popup_keepscreen_summary">Always keep the screen on while the floating popup player is visible, even when the video is paused.</string>
+    <string name="popup_keepscreen_title">Keep the screen on in Picture-in-Picture</string>
+    <string name="popup_keepscreen_summary">Always keep the screen on while Picture-in-Picture is visible, even when the video is paused.</string>
     <string name="browser_show_hidden_files_title">Show hidden files</string>
     <string name="albums_show_track_numbers">Show track numbers</string>
     <string name="enable_video_screenshot">Take a screenshot</string>
@@ -757,10 +757,10 @@
     <string name="allow_settings_access_ringtone_description">VLC needs you to grant this permission to set up this song as your ringtone.</string>
     <string name="allow_settings_access_brightness_title">Allow VLC to change brightness mode</string>
     <string name="allow_settings_access_brightness_description">VLC needs you to grant this permission to change your brightness mode.</string>
-    <string name="allow_draw_overlays_title">Allow VLC to display the floating popup player over other apps</string>
-    <string name="allow_sdraw_overlays_description">VLC needs this permission to display your video in the floating popup player over other apps.</string>
+    <string name="allow_draw_overlays_title">Allow VLC to display Picture-in-Picture over other apps</string>
+    <string name="allow_sdraw_overlays_description">VLC needs this permission to display your video in Picture-in-Picture over other apps.</string>
     <string name="allow_pip">Allow VLC to use Picture-in-Picture mode</string>
-    <string name="allow_pip_description">VLC needs you to grant this permission to display your video in Picture in Picture mode.</string>
+    <string name="allow_pip_description">VLC needs this permission to display your video in Picture-in-Picture mode.</string>
     <string name="permission_ask_again">Grant permission</string>
     <string name="pick_file">Pick a file</string>
     <string name="permission_not_granted">Permission not granted</string>
@@ -795,8 +795,8 @@
     <string name="encryption_warning">Warning, encryption is not available for this Android version, password will be stored in a private space but not encrypted</string>
     <string name="store_password">Remember password</string>
     <string name="add_to_playlist">Add to playlist</string>
-    <string name="popup_playback_title">Play video in the floating popup player</string>
-    <string name="popup_playback">Playing in the floating popup player</string>
+    <string name="popup_playback_title">Play video in Picture-in-Picture</string>
+    <string name="popup_playback">Playing in Picture-in-Picture</string>
     <string name="popup_expand">Open in the full-screen player</string>
     <string name="download_subtitles">Download subtitles</string>
     <string name="powered_opensubtitles">Powered by OpenSubtitles</string>
@@ -911,7 +911,7 @@
     <string name="ctx_player_video_track">Select video track</string>
     <string name="ctx_player_audio_track">Audio track</string>
     <string name="ctx_player_subs_track">Subtitles track</string>
-    <string name="ctx_pip_title">Pop-Up player</string>
+    <string name="ctx_pip_title">Picture-in-Picture</string>
     <string name="device_dialog_title">External device inserted</string>
     <string name="device_dialog_message">You just connected a new storage device to your TV box. Do you want to open it in VLC?</string>
     <string name="videos_folders_title">Videos by folders</string>
@@ -944,8 +944,8 @@
     <string name="create">Create</string>
     <string name="resume_card_message">Resume playback of %1$s?</string>
     <string name="misc">Miscellaneous</string>
-    <string name="popup_force_legacy_title">Use VLC\'s floating popup player</string>
-    <string name="popup_force_legacy_summary">Use VLC\'s resizable floating popup player instead of Android Picture-in-Picture</string>
+    <string name="popup_force_legacy_title">Use VLC\'s Picture-in-Picture</string>
+    <string name="popup_force_legacy_summary">Use VLC\'s resizable Picture-in-Picture window instead of the system one</string>
     <string name="restore_background_video_title">Restore video from background</string>
     <string name="restore_background_video_summary">Restore video from background when reopening VLC for Android</string>
     <string name="device_default">Device default</string>
@@ -1205,7 +1205,7 @@
     <string name="lock_use_sensor_summary">When orientation is locked, use the sensor to allow its corresponding reverse orientation</string>
     <string name="start">Start</string>
     <string name="notification_permission">Notification permission</string>
-    <string name="notification_permission_explanation">VLC needs permission to send notifications.\nIt will notify you only while scanning your media or using the custom popup player.\nIf you deny permission, VLC will continue to work, but these notifications will be hidden.</string>
+    <string name="notification_permission_explanation">VLC needs permission to send notifications.\nIt will notify you only while scanning your media or using VLC\'s Picture-in-Picture.\nIf you deny permission, VLC will continue to work, but these notifications will be hidden.</string>
     <string name="permission">Permission</string>
     <string name="permission_no_access">No file access</string>
     <string name="permissions">Permissions</string>
