@@ -41,7 +41,12 @@ import org.videolan.medialibrary.media.MediaLibraryItem
 import org.videolan.television.R
 import org.videolan.television.ui.compose.MainDestination
 import org.videolan.vlc.gui.dialogs.CtxMenuItem
+import org.videolan.tools.KEY_SHOW_WHATS_NEW
+import org.videolan.tools.Settings
+import org.videolan.tools.putSingle
 import org.videolan.vlc.util.MediaListEntry
+import org.videolan.vlc.util.WhatsNewAnnouncement
+import org.videolan.vlc.util.WhatsNewManager
 import javax.inject.Inject
 
 /**
@@ -119,6 +124,20 @@ class MainActivityViewModel @Inject constructor(
      * Exposes the flow of newly detected storage devices from the medialibrary delegate.
      */
     val newStorageDetected = medialibraryDelegate.newStorageDetected
+
+    private val _whatsNew = MutableStateFlow(WhatsNewManager.pendingAnnouncement(app, tv = true))
+    val whatsNew: StateFlow<WhatsNewAnnouncement?> = _whatsNew.asStateFlow()
+
+    /**
+     * Hides the what's new dialog and remembers it has been shown
+     *
+     * @param neverAgain true to never show the what's new dialog again
+     */
+    fun dismissWhatsNew(neverAgain: Boolean) {
+        WhatsNewManager.markAsShown(getApplication())
+        if (neverAgain) Settings.getInstance(getApplication()).putSingle(KEY_SHOW_WHATS_NEW, false)
+        _whatsNew.value = null
+    }
 
     /**
      * Registers a context menu click listener by delegating to [contextMenuDelegate].

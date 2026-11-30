@@ -37,12 +37,12 @@ import org.videolan.vlc.R
  * To add a message:
  * 1. add an entry to [WhatsNewAnnouncement] with a new id and its sections (strings go in the resources module)
  * 2. point the channel(s) that should show it to this entry in [WhatsNewChannel]
- * The dialog renders any announcement, nothing else has to change.
+ * The mobile and TV dialogs render any announcement, nothing else has to change.
  */
 
 /**
  * Debug only: the announcement set here is shown at every launch of a debuggable build (run from Android Studio),
- * bypassing all the checks (channel, first run, already shown, never show again).
+ * bypassing all the checks (channel, first run, already shown, never show again, TV support).
  * Release and nightly builds are not debuggable and ignore it.
  */
 val WHATS_NEW_DEBUG_FORCED: WhatsNewAnnouncement? = null
@@ -77,18 +77,21 @@ data class WhatsNewSection(
  * @property id the value saved once the announcement has been shown. Never change it, or users will see it again
  * @property title the dialog title
  * @property titleArg the optional format argument of [title]
+ * @property showOnTv true if the TV should show it too. Actions are not displayed on TV
  * @property sections the content of the dialog
  */
 enum class WhatsNewAnnouncement(
     val id: String,
     @StringRes val title: Int,
     val titleArg: String? = null,
+    val showOnTv: Boolean,
     val sections: List<WhatsNewSection>
 ) {
     RELEASE_3_7(
         id = "3.7",
         title = R.string.whats_new_title,
         titleArg = "3.7",
+        showOnTv = false,
         sections = listOf(
             WhatsNewSection(R.drawable.ic_equalizer, R.string.equalizer, R.string.whats_new_37_equalizer_text, WhatsNewAction.EQUALIZER),
             WhatsNewSection(R.drawable.ic_whats_new_import_export, R.string.export_settings, R.string.whats_new_37_import_export, WhatsNewAction.EXPORT_SETTINGS),
@@ -98,6 +101,7 @@ enum class WhatsNewAnnouncement(
     NIGHTLY_COMPOSE_TV(
         id = "nightly_compose_tv",
         title = R.string.whats_new_nightly_title,
+        showOnTv = true,
         sections = listOf(
             WhatsNewSection(R.drawable.ic_tv, R.string.whats_new_nightly_tv_title, R.string.whats_new_nightly_tv_text),
             WhatsNewSection(R.drawable.ic_update, R.string.whats_new_nightly_vlc4_title, R.string.whats_new_nightly_vlc4_text)

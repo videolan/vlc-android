@@ -106,6 +106,7 @@ import org.videolan.television.ui.compose.composable.components.AudioPlayer
 import org.videolan.television.ui.compose.composable.components.DisplaySettings
 import org.videolan.television.ui.compose.composable.components.LabeledIconButton
 import org.videolan.television.ui.compose.composable.components.MlProgress
+import org.videolan.television.ui.compose.composable.components.WhatsNewDialog
 import org.videolan.television.ui.compose.composable.components.SplashScreen
 import org.videolan.television.ui.compose.composable.components.VLCTabRow
 import org.videolan.television.ui.compose.composable.lists.AudioListScreen
@@ -134,6 +135,11 @@ import org.videolan.vlc.util.FileUtils
 fun MainScreen(viewModel: MainActivityViewModel? = if (LocalInspectionMode.current) null else hiltViewModel()) {
     val snackbarContent by viewModel?.snackBarFlow?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val newStorageDetected by viewModel?.newStorageDetected?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
+    val whatsNew by viewModel?.whatsNew?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
+
+    whatsNew?.let { announcement ->
+        if (newStorageDetected == null) WhatsNewDialog(announcement = announcement, onDismiss = { viewModel?.dismissWhatsNew(it) })
+    }
 
     if (newStorageDetected != null) {
         // Reflection and a system service call: done once per storage, not on every recomposition

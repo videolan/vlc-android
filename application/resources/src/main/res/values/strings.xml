@@ -701,6 +701,7 @@
     <string name="whats_new_nightly_tv_text">The Android TV interface has been rewritten from scratch. It\'s faster, smoother and more consistent. As it\'s a big change, you may run into some issues: please report them.</string>
     <string name="whats_new_nightly_vlc4_title">Faster nightlies, VLC 4 is coming</string>
     <string name="whats_new_nightly_vlc4_text">From now on, the nightly builds will move faster and get the new features first. They will switch to VLC 4 soon. Expect some instability along the way.</string>
+    <string name="whats_new_dont_show_again">Don\'t show again</string>
     <string name="show_in_settings">Show in settings</string>
 
 <!--    update-->

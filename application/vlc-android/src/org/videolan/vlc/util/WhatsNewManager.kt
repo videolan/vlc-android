@@ -55,11 +55,12 @@ object WhatsNewManager {
      * (the nightly build type is the only non debuggable app using debug libraries)
      *
      * @param context the context used to read the preferences
+     * @param tv true to only return announcements supported by the TV
      * @return the announcement to show or null
      */
-    fun pendingAnnouncement(context: Context): WhatsNewAnnouncement? {
+    fun pendingAnnouncement(context: Context, tv: Boolean = false): WhatsNewAnnouncement? {
         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return WHATS_NEW_DEBUG_FORCED
-        val announcement = channel.current ?: return null
+        val announcement = channel.current?.takeIf { !tv || it.showOnTv } ?: return null
         val preferences = Settings.getInstance(context)
         if (Settings.firstRun) {
             markAsShown(context)
