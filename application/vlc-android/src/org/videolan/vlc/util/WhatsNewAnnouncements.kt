@@ -94,6 +94,14 @@ enum class WhatsNewAnnouncement(
             WhatsNewSection(R.drawable.ic_whats_new_import_export, R.string.export_settings, R.string.whats_new_37_import_export, WhatsNewAction.EXPORT_SETTINGS),
             WhatsNewSection(R.drawable.ic_pref_android_auto, R.string.android_auto, R.string.whats_new_37_android_auto, WhatsNewAction.ANDROID_AUTO_SETTINGS)
         )
+    ),
+    NIGHTLY_COMPOSE_TV(
+        id = "nightly_compose_tv",
+        title = R.string.whats_new_nightly_title,
+        sections = listOf(
+            WhatsNewSection(R.drawable.ic_tv, R.string.whats_new_nightly_tv_title, R.string.whats_new_nightly_tv_text),
+            WhatsNewSection(R.drawable.ic_update, R.string.whats_new_nightly_vlc4_title, R.string.whats_new_nightly_vlc4_text)
+        )
     )
 }
 
@@ -106,5 +114,5 @@ enum class WhatsNewAnnouncement(
 enum class WhatsNewChannel(val lastShownKey: String, val current: WhatsNewAnnouncement?) {
     RELEASE(KEY_LAST_WHATS_NEW, WhatsNewAnnouncement.RELEASE_3_7),
     BETA(KEY_LAST_WHATS_NEW_BETA, null),
-    NIGHTLY(KEY_LAST_WHATS_NEW_NIGHTLY, null)
+    NIGHTLY(KEY_LAST_WHATS_NEW_NIGHTLY, WhatsNewAnnouncement.NIGHTLY_COMPOSE_TV)
 }

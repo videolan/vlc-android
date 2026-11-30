@@ -696,6 +696,11 @@
     <string name="whats_new_37_equalizer_text">The equalizer has been reworked from scratch. It\'s easier to use, lets you disable the default presets and allows you to backup, restore and share your presets.</string>
     <string name="whats_new_37_import_export">We improved the backup and restore settings feature. It now lets you backup more settings, including the equalizer presets.</string>
     <string name="whats_new_37_android_auto">Due to some new store constraints, the Android Auto settings have all been moved to the mobile application. It is now the place to customize your Android Auto experience.</string>
+    <string name="whats_new_nightly_title">What\'s new in the nightly builds</string>
+    <string name="whats_new_nightly_tv_title">A brand new TV interface</string>
+    <string name="whats_new_nightly_tv_text">The Android TV interface has been rewritten from scratch. It\'s faster, smoother and more consistent. As it\'s a big change, you may run into some issues: please report them.</string>
+    <string name="whats_new_nightly_vlc4_title">Faster nightlies, VLC 4 is coming</string>
+    <string name="whats_new_nightly_vlc4_text">From now on, the nightly builds will move faster and get the new features first. They will switch to VLC 4 soon. Expect some instability along the way.</string>
     <string name="show_in_settings">Show in settings</string>
 
 <!--    update-->
