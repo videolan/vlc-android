@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.JavaVersion
 
 plugins {
@@ -74,6 +75,14 @@ extensions.configure<ApplicationExtension> {
             matchingFallbacks.clear()
             matchingFallbacks += listOf("dev", "debug")
         }
+    }
+}
+
+// Nightlies are distributed as raw APKs: compress native libs to halve the download size.
+// With minSdk >= 23, AGP stores them uncompressed by default.
+extensions.configure<ApplicationAndroidComponentsExtension> {
+    onVariants(selector().withBuildType("nightly")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
     }
 }
 
