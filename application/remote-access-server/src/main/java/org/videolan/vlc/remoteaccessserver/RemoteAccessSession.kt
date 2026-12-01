@@ -41,6 +41,7 @@ import org.videolan.vlc.remoteaccessserver.ssl.SecretGenerator
 private const val VALID_SESSIONS = "valid_sessions"
 
 object RemoteAccessSession {
+    // in seconds
     val maxAge = if (BuildConfig.DEBUG) 4 * 3600L else 3600L * 24L * 365L
 
     /**
@@ -54,7 +55,7 @@ object RemoteAccessSession {
         val userSession: UserSession? = call.sessions.get("user_session") as? UserSession
         val loggedIn = userSession != null && sessions.firstOrNull { it.id == userSession.id } != null
         if (userSession != null) sessions.firstOrNull { it.id == userSession.id }?.let {
-            it.maxAge = System.currentTimeMillis() + maxAge
+            it.maxAge = System.currentTimeMillis() + maxAge * 1000
             saveSessions(settings, sessions)
         }
         if (!loggedIn) {
@@ -101,7 +102,7 @@ object RemoteAccessSession {
      */
     fun injectCookie(call: ApplicationCall, settings: SharedPreferences) {
         val id = SecretGenerator.generateRandomString()
-        val value = UserSession(id = id, System.currentTimeMillis() + maxAge)
+        val value = UserSession(id = id, System.currentTimeMillis() + maxAge * 1000)
         val newList = getSessions(settings).toMutableList()
         newList.add(value)
         saveSessions(settings, newList.toList())
