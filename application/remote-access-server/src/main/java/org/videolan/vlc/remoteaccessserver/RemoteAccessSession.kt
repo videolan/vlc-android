@@ -78,9 +78,10 @@ object RemoteAccessSession {
         val type = Types.newParameterizedType(MutableList::class.java, UserSession::class.java)
 
         val adapter: JsonAdapter<List<UserSession>> = moshi.adapter(type)
-        adapter.fromJson(sessionsString)?.let {
-            saveSessions(settings, it.filter { it.maxAge > System.currentTimeMillis() + 3600 })
-            return it
+        adapter.fromJson(sessionsString)?.let { sessions ->
+            val validSessions = sessions.filter { it.maxAge > System.currentTimeMillis() }
+            saveSessions(settings, validSessions)
+            return validSessions
         }
         return listOf()
     }
