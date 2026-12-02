@@ -40,9 +40,20 @@ object RemoteAccessSession {
     // in seconds
     val maxAge = if (BuildConfig.DEBUG) 4 * 3600L else 3600L * 24L * 365L
 
+    // in milliseconds. A session expiration is only refreshed once this delay has elapsed
+    // since its last refresh, to avoid writing the sessions on every request
+    private val refreshInterval = maxAge * 1000 / 100
+
+    // Guards the read-modify-write of the stored sessions, as the requests are handled concurrently
+    private val lock = Any()
+
+    private val adapter: JsonAdapter<List<UserSession>> by lazy {
+        Moshi.Builder().build().adapter(Types.newParameterizedType(MutableList::class.java, UserSession::class.java))
+    }
+
     /**
-     * Validate the session of a call and refresh its expiration.
-     * An unknown or expired session is removed from the session storage.
+     * Validate the session of a call and refresh its expiration if needed.
+     * An unknown or expired session is cleared from the call.
      *
      * @param call the call to validate the session of
      * @param session the session sent by the client
@@ -51,43 +62,46 @@ object RemoteAccessSession {
      */
     fun validateSession(call: ApplicationCall, session: UserSession, settings: SharedPreferences): UserSession? {
         if (RemoteAccessServer.byPassAuth) return session
-        val sessions = getSessions(settings)
-        val validSession = sessions.firstOrNull { it.id == session.id }
+        var refreshed = false
+        val validSession = synchronized(lock) {
+            val sessions = getSessions(settings)
+            sessions.firstOrNull { it.id == session.id }?.also {
+                val newExpiration = System.currentTimeMillis() + maxAge * 1000
+                if (newExpiration - it.maxAge >= refreshInterval) {
+                    it.maxAge = newExpiration
+                    saveSessions(settings, sessions)
+                    refreshed = true
+                }
+            }
+        }
         if (validSession == null) {
             call.sessions.clear("user_session")
             return null
         }
-        validSession.maxAge = System.currentTimeMillis() + maxAge * 1000
-        saveSessions(settings, sessions)
-        call.sessions.set("user_session", UserSession(id = validSession.id, validSession.maxAge))
+        if (refreshed) call.sessions.set("user_session", UserSession(id = validSession.id, validSession.maxAge))
         return validSession
     }
 
     /**
-     * Get all the valid sessions and trim the expired ones if needed
+     * Get all the valid sessions and trim the expired ones if needed.
+     * Must be called while holding [lock].
      *
      * @param settings the settings to retrieve the sessions
      * @return a list of valid sessions
      */
     private fun getSessions(settings: SharedPreferences): List<UserSession> {
         val sessionsString = settings.getString(VALID_SESSIONS, "[]") ?: "[]"
-        val moshi: Moshi = Moshi.Builder().build()
-        val type = Types.newParameterizedType(MutableList::class.java, UserSession::class.java)
-
-        val adapter: JsonAdapter<List<UserSession>> = moshi.adapter(type)
-        adapter.fromJson(sessionsString)?.let { sessions ->
-            val validSessions = sessions.filter { it.maxAge > System.currentTimeMillis() }
-            saveSessions(settings, validSessions)
-            return validSessions
-        }
-        return listOf()
+        val sessions = adapter.fromJson(sessionsString) ?: return listOf()
+        val now = System.currentTimeMillis()
+        val validSessions = sessions.filter { it.maxAge > now }
+        if (validSessions.size != sessions.size) saveSessions(settings, validSessions)
+        return validSessions
     }
 
+    /**
+     * Save the sessions. Must be called while holding [lock].
+     */
     private fun saveSessions(settings: SharedPreferences, newList: List<UserSession>) {
-        val moshi: Moshi = Moshi.Builder().build()
-        val type = Types.newParameterizedType(MutableList::class.java, UserSession::class.java)
-        val adapter: JsonAdapter<List<UserSession>> = moshi.adapter(type)
-
         settings.putSingle(VALID_SESSIONS, adapter.toJson(newList))
     }
 
@@ -101,9 +115,9 @@ object RemoteAccessSession {
     fun injectCookie(call: ApplicationCall, settings: SharedPreferences) {
         val id = SecretGenerator.generateRandomString()
         val value = UserSession(id = id, System.currentTimeMillis() + maxAge * 1000)
-        val newList = getSessions(settings).toMutableList()
-        newList.add(value)
-        saveSessions(settings, newList.toList())
+        synchronized(lock) {
+            saveSessions(settings, getSessions(settings) + value)
+        }
         call.sessions.set("user_session", value)
     }
 }
