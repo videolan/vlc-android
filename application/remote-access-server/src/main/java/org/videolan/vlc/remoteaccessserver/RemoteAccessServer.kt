@@ -577,7 +577,7 @@ class RemoteAccessServer(private val context: Context) : PlaybackService.Callbac
                 install(Authentication) {
                     session<UserSession>("user_session") {
                         validate { session ->
-                            session
+                            RemoteAccessSession.validateSession(this, session, settings)
                         }
                         challenge {
                             call.respond(HttpStatusCode.Unauthorized)

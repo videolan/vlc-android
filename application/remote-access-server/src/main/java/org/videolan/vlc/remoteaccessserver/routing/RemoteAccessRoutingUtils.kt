@@ -25,7 +25,6 @@
 package org.videolan.vlc.remoteaccessserver.routing
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.net.Uri
 import android.text.format.Formatter
 import android.util.Log
@@ -50,7 +49,6 @@ import org.videolan.resources.util.observeLiveDataUntil
 import org.videolan.tools.livedata.LiveDataset
 import org.videolan.vlc.remoteaccessserver.RemoteAccessOTP
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
-import org.videolan.vlc.remoteaccessserver.RemoteAccessSession.verifyLogin
 import org.videolan.vlc.remoteaccessserver.websockets.RemoteAccessWebSockets
 import org.videolan.vlc.util.*
 import java.io.File
@@ -298,14 +296,12 @@ internal fun isPathSafeForRemoteAccess(path: String?): Boolean {
 }
 
 /**
- * Verifies session authentication and evaluates a permission predicate.
+ * Evaluates a permission predicate.
  * Responds with HTTP 403 Forbidden and returns false if permission check fails.
  */
 internal suspend inline fun PipelineContext<Unit, ApplicationCall>.checkPermission(
-    settings: SharedPreferences,
     predicate: () -> Boolean
 ): Boolean {
-    verifyLogin(settings)
     if (!predicate()) {
         call.respond(HttpStatusCode.Forbidden)
         return false

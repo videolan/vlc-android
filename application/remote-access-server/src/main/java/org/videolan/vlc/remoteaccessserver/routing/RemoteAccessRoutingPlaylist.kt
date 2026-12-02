@@ -44,7 +44,6 @@ import org.videolan.vlc.BuildConfig
 import org.videolan.vlc.R
 import org.videolan.vlc.gui.dialogs.getPlaylistByName
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
-import org.videolan.vlc.remoteaccessserver.RemoteAccessSession.verifyLogin
 import org.videolan.vlc.remoteaccessserver.utils.servePlaylists
 
 private const val TAG = "RARoutingPlaylist"
@@ -52,7 +51,6 @@ private const val TAG = "RARoutingPlaylist"
 fun Route.playlistRouting(appContext: Context, settings: SharedPreferences) {
     // List of all the playlists
     get("/playlist-list") {
-        verifyLogin(settings)
         if (!settings.servePlaylists(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -67,7 +65,6 @@ fun Route.playlistRouting(appContext: Context, settings: SharedPreferences) {
     }
     // Get an playlist details
     get("/playlist") {
-        verifyLogin(settings)
         if (!settings.servePlaylists(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -87,7 +84,6 @@ fun Route.playlistRouting(appContext: Context, settings: SharedPreferences) {
     }
     // Create a new playlist
     post("/playlist-create") {
-        verifyLogin(settings)
         if (!settings.servePlaylists(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@post
@@ -118,7 +114,6 @@ fun Route.playlistRouting(appContext: Context, settings: SharedPreferences) {
     }
     // Add a media to playlists
     post("/playlist-add") {
-        verifyLogin(settings)
         if (!settings.servePlaylists(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@post
