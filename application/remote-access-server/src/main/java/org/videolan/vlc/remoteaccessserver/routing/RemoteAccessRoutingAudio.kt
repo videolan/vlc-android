@@ -36,13 +36,11 @@ import org.videolan.resources.util.getFromMl
 import org.videolan.tools.KEY_ARTISTS_SHOW_ALL
 import org.videolan.vlc.R
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
-import org.videolan.vlc.remoteaccessserver.RemoteAccessSession.verifyLogin
 import org.videolan.vlc.remoteaccessserver.utils.serveAudios
 
 fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     // List of all the albums
     get("/album-list") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -57,7 +55,6 @@ fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     }
     // List of all the artists
     get("/artist-list") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -72,7 +69,6 @@ fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     }
     // List of all the audio tracks
     get("/track-list") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -87,7 +83,6 @@ fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     }
     // List of all the audio genres
     get("/genre-list") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -102,7 +97,6 @@ fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     }
     // Get an album details
     get("/album") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -120,7 +114,6 @@ fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     }
     // Get a genre details
     get("/genre") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -138,7 +131,6 @@ fun Route.audioRouting(appContext: Context, settings: SharedPreferences) {
     }
     // Get an artist details
     get("/artist") {
-        verifyLogin(settings)
         if (!settings.serveAudios(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get

@@ -28,13 +28,9 @@ import android.content.SharedPreferences
 import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
-import io.ktor.server.application.call
 import io.ktor.server.auth.Principal
-import io.ktor.server.response.respond
 import io.ktor.server.sessions.sessions
-import io.ktor.util.pipeline.PipelineContext
 import org.videolan.tools.putSingle
 import org.videolan.vlc.remoteaccessserver.ssl.SecretGenerator
 
@@ -45,25 +41,26 @@ object RemoteAccessSession {
     val maxAge = if (BuildConfig.DEBUG) 4 * 3600L else 3600L * 24L * 365L
 
     /**
-     * Verify if the user is logged in
+     * Validate the session of a call and refresh its expiration.
+     * An unknown or expired session is removed from the session storage.
      *
+     * @param call the call to validate the session of
+     * @param session the session sent by the client
      * @param settings the SharedPreferences to look into
+     * @return the session if it's valid, null otherwise
      */
-    suspend fun PipelineContext<Unit, ApplicationCall>.verifyLogin(settings: SharedPreferences) {
-        if (RemoteAccessServer.byPassAuth) return
-        val sessions: List<UserSession> = getSessions(settings)
-        val userSession: UserSession? = call.sessions.get("user_session") as? UserSession
-        val loggedIn = userSession != null && sessions.firstOrNull { it.id == userSession.id } != null
-        if (userSession != null) sessions.firstOrNull { it.id == userSession.id }?.let {
-            it.maxAge = System.currentTimeMillis() + maxAge * 1000
-            saveSessions(settings, sessions)
+    fun validateSession(call: ApplicationCall, session: UserSession, settings: SharedPreferences): UserSession? {
+        if (RemoteAccessServer.byPassAuth) return session
+        val sessions = getSessions(settings)
+        val validSession = sessions.firstOrNull { it.id == session.id }
+        if (validSession == null) {
+            call.sessions.clear("user_session")
+            return null
         }
-        if (!loggedIn) {
-            call.respond(HttpStatusCode.Unauthorized)
-            throw IllegalStateException("Not logged in")
-        } else {
-            call.sessions.set("user_session", UserSession(id = userSession.id, userSession.maxAge))
-        }
+        validSession.maxAge = System.currentTimeMillis() + maxAge * 1000
+        saveSessions(settings, sessions)
+        call.sessions.set("user_session", UserSession(id = validSession.id, validSession.maxAge))
+        return validSession
     }
 
     /**

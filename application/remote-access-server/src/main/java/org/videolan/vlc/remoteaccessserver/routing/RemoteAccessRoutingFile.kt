@@ -71,7 +71,6 @@ import org.videolan.vlc.gui.helpers.FeedbackUtil
 import org.videolan.vlc.providers.FileBrowserProvider
 import org.videolan.vlc.providers.StorageProvider
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
-import org.videolan.vlc.remoteaccessserver.RemoteAccessSession.verifyLogin
 import org.videolan.vlc.repository.SlaveRepository
 import org.videolan.vlc.util.FileUtils
 import org.videolan.vlc.util.Permissions
@@ -91,7 +90,6 @@ private const val TAG = "RARoutingFile"
 fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, settings: SharedPreferences) {
     // Upload a file to the device
     post("/upload-media") {
-        verifyLogin(settings)
         var fileDescription = ""
         var fileName = ""
         val multipartData = call.receiveMultipart()
@@ -120,7 +118,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     // Upload a subtitle to the device
     post("/upload-subtitle") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_PLAYBACK_CONTROL, true)) {
             call.respond(HttpStatusCode.Forbidden)
             return@post
@@ -168,7 +165,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     // Download a log file
     get("/download-logfile") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_LOGS, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -188,7 +184,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     // List all log files
     get("/logfile-list") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_LOGS, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -199,8 +194,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     // Prepare the feedback data
     post("/feedback-form") {
-        verifyLogin(settings)
-
         val formParameters = try {
             call.receiveParameters()
         } catch (e: Exception) {
@@ -320,7 +313,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
 
     // List of all the file storages
     get("/storage-list") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_FILE_BROWSER_CONTENT, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -347,7 +339,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     // List of all the file favorites
     get("/favorite-list") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_FILE_BROWSER_CONTENT, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -368,7 +359,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
 
     // List of all the network shares
     get("/network-list") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_NETWORK_BROWSER_CONTENT, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -379,7 +369,6 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     //list of folders and files in a path
     get("/browse-list") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_FILE_BROWSER_CONTENT, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -469,7 +458,7 @@ fun Route.authenticatedFileRouting(appContext: Context, scope: CoroutineScope, s
     }
     // Download a file previously prepared
     get("/download") {
-        if (!checkPermission(settings) { settings.getBoolean(REMOTE_ACCESS_FILE_BROWSER_CONTENT, false) }) return@get
+        if (!checkPermission { settings.getBoolean(REMOTE_ACCESS_FILE_BROWSER_CONTENT, false) }) return@get
         val requested = call.request.queryParameters["file"] ?: run {
             call.respond(HttpStatusCode.BadRequest, "Missing file parameter")
             return@get

@@ -40,7 +40,6 @@ import org.videolan.resources.util.getFromMl
 import org.videolan.tools.REMOTE_ACCESS_HISTORY_CONTENT
 import org.videolan.tools.Settings
 import org.videolan.vlc.remoteaccessserver.RemoteAccessServer
-import org.videolan.vlc.remoteaccessserver.RemoteAccessSession.verifyLogin
 import org.videolan.vlc.remoteaccessserver.utils.serveSearch
 
 private const val TAG = "RARoutingSearch"
@@ -48,7 +47,6 @@ private const val TAG = "RARoutingSearch"
 fun Route.searchRouting(appContext: Context, settings: SharedPreferences) {
     // Search media
     get("/search") {
-        verifyLogin(settings)
         if (!settings.serveSearch(appContext)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -79,7 +77,6 @@ fun Route.searchRouting(appContext: Context, settings: SharedPreferences) {
     }
 
     get("/history") {
-        verifyLogin(settings)
         if (!settings.getBoolean(REMOTE_ACCESS_HISTORY_CONTENT, false)) {
             call.respond(HttpStatusCode.Forbidden)
             return@get
@@ -102,7 +99,6 @@ fun Route.searchRouting(appContext: Context, settings: SharedPreferences) {
     }
 
     get("/stream-list") {
-        verifyLogin(settings)
         val stream = appContext.getFromMl {
             history(Medialibrary.HISTORY_TYPE_NETWORK)
         }
