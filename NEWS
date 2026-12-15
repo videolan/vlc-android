@@ -1,3 +1,11 @@
+Changes between 3.7.2 and 3.7.3 Beta 1:
+------------------
+ * Font cache fixes
+ * Remote Access fixes
+ * Fix the white background on TV
+ * Update LibVLC and the medialibrary
+ * Crash and behavior fixes
+
 Changes between 3.7.2 Beta 3 and 3.7.2:
 ------------------
  * Fix equalizer reset volume
